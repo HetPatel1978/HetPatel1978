@@ -36,7 +36,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Verify: `astro check` fails on a deliberately invalid fixture and passes on valid ones (unit test on the schemas).
   - Files: `src/content/config.ts`, `src/data/site.ts`, `tests/unit/schemas.test.ts`
 - [ ] **T7: Project content (8) + ProjectCard + /projects** (M). Depends on T3, T6.
-  - Acceptance: all 8 projects with copy from the résumé and live site. The TULIP card has no metrics and no code link and links to `/research`. The NHTSA card uses the given summary, stack and repo, with an "In progress" badge and no result line (date 2026-10). Same card format for all 8, newest first.
+  - Acceptance: all 8 projects with copy from the résumé and live site. The TULIP card has no metrics and no code link and links to `/research`. Exact copy (Het, 2026-12-13): summary "Research on single-camera 3D motion analysis for Parkinson's disease motor assessment. Paper in preparation." Tags: "3D pose estimation", "Computer vision", "PyTorch". The NHTSA card uses the given summary, stack and repo, with an "In progress" badge and no result line (date 2026-10). Same card format for all 8, newest first.
   - Verify: Playwright checks that `/projects` shows 8 `article`s, each with an `h2/h3`. axe shows 0 violations.
   - Files: `src/content/projects/*.md`, `src/components/ProjectCard.astro`, `src/pages/projects.astro`
 - [ ] **T8: Medium feed lib + /writing** (M). Depends on T3.
