@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatRange } from '../lib/dates';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Heading level: h2 on /projects, h3 inside a home-page section. */
+  as?: 'h2' | 'h3';
+}
+
+const { project, as: Heading = 'h2' } = Astro.props;
+const { title, summary, status, result, context, stack, links, date, end } = project.data;
+---
+
+<article class="card">
+  <Heading class="title">
+    {title}
+    {status === 'in-progress' && <span class="badge">in progress</span>}
+  </Heading>
+  <p class="meta">
+    <time datetime={date}>{formatRange(date, end)}</time>
+    {context && <span> · {context}</span>}
+  </p>
+  <p class="summary">{summary}</p>
+  {result && <p class="result">{result}</p>}
+  <ul class="tags" aria-label="Tech stack">
+    {stack.map((s) => (
+      <li>{s}</li>
+    ))}
+  </ul>
+  {links.length > 0 && (
+    <ul class="links">
+      {links.map((l) => (
+        <li>
+          <a href={l.href}>
+            {l.label}
+            <span class="sr-only">: {title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    white-space: nowrap;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    color: var(--accent);
+    font: 0.72rem var(--mono);
+    vertical-align: 0.15em;
+  }
+  p {
+    margin: 0;
+  }
+  .meta {
+    font: 0.8rem var(--mono);
+    color: var(--muted);
+  }
+  .result {
+    font: 500 0.875rem var(--mono);
+    color: var(--ok);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .tags {
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+  .tags li {
+    padding: 0.1rem 0.45rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+  }
+  .links {
+    gap: 0 1.25rem;
+    font: 0.875rem var(--mono);
+  }
+  .links a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

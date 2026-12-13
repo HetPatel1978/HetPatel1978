@@ -31,11 +31,11 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Acceptance: the phone number is removed with true redaction, and the rest of the PDF is unchanged. The file is served at `/resume.pdf` with `Content-Type: application/pdf`. A unit test extracts the PDF text and asserts there is no phone pattern.
   - Verify: `npm test`. Open the PDF in a browser and confirm it looks right with no black box artifacts beyond the line.
   - Files: `public/resume.pdf`, `tests/unit/resume.test.ts`, `scripts/redact-resume.py` (run once, kept for re-use)
-- [ ] **T6: Content schemas + site.ts** (S). Depends on T1.
+- [x] **T6: Content schemas + site.ts** (S). Done 2026-12-13: Zod 4 schemas in `src/content/schemas.ts` (strict, so typos fail), wired in `src/content.config.ts` (the Astro 7 location). `featured` is a home-page rank (1–3). 17 schema unit tests cover the rejection cases.
   - Acceptance: Zod schemas for projects (incl. `featured`), publications, experience and honors per the spec. `site.ts` holds name, tagline, availability and links (no phone).
   - Verify: `astro check` fails on a deliberately invalid fixture and passes on valid ones (unit test on the schemas).
   - Files: `src/content/config.ts`, `src/data/site.ts`, `tests/unit/schemas.test.ts`
-- [ ] **T7: Project content (8) + ProjectCard + /projects** (M). Depends on T3, T6.
+- [x] **T7: Project content (8) + ProjectCard + /projects** (M). Done 2026-12-13: dates come from GitHub repo creation and the résumé, newest first (ties by title). E2E checks the 8 cards, that the TULIP card has no results or code link, the NHTSA badge, and axe in both themes. honors.yaml was added early because the collection needs it.
   - Acceptance: all 8 projects with copy from the résumé and live site. The TULIP card has no metrics and no code link and links to `/research`. Exact copy (Het, 2026-12-13): summary "Research on single-camera 3D motion analysis for Parkinson's disease motor assessment. Paper in preparation." Tags: "3D pose estimation", "Computer vision", "PyTorch". The NHTSA card uses the given summary, stack and repo, with an "In progress" badge and no result line (date 2026-10). Same card format for all 8, newest first.
   - Verify: Playwright checks that `/projects` shows 8 `article`s, each with an `h2/h3`. axe shows 0 violations.
   - Files: `src/content/projects/*.md`, `src/components/ProjectCard.astro`, `src/pages/projects.astro`
