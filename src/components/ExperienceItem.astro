@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatRange } from '../lib/dates';
+
+interface Props {
+  job: CollectionEntry<'experience'>;
+}
+
+const { role, org, location, note, start, end, bullets } = Astro.props.job.data;
+---
+
+<article class="job">
+  <h3>
+    {role}, <span class="org">{org}</span>
+  </h3>
+  <p class="meta">
+    <time datetime={start}>{formatRange(start, end)}</time> · {location}
+    {note && ` · ${note}`}
+  </p>
+  <ul>
+    {bullets.map((b) => (
+      <li>{b}</li>
+    ))}
+  </ul>
+</article>
+
+<style>
+  .job {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .org {
+    color: var(--accent);
+  }
+  .meta {
+    margin: 0 0 0.6rem;
+    font: 0.8rem var(--mono);
+    color: var(--muted);
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    max-width: 48rem;
+  }
+  li + li {
+    margin-top: 0.35rem;
+  }
+  li::marker {
+    color: var(--muted);
+  }
+</style>

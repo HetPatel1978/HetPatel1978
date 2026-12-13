@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import portrait from '../assets/portrait.jpg';
+import { site } from '../data/site';
+---
+
+<Base
+  title="About"
+  description="About Het A Patel, AI/ML engineer and M.S. in AI student at Penn State Great Valley, building reliable AI for high-stakes settings."
+>
+  <div class="wrap">
+    <PageHeader
+      prompt="cat ./about"
+      title="About"
+      intro="AI/ML engineer and graduate student in Artificial Intelligence at Penn State Great Valley."
+    />
+    <div class="layout">
+      <div class="bio">
+        <p>
+          I like the part of AI that comes after the demo: making a system reliable enough that
+          people can trust what it says. Most of my work sits where a wrong answer is expensive,
+          like bank compliance, clinical measurement and government deployments.
+        </p>
+        <p>
+          At TrueFlag AI, I led a team of four building an explainable anti-money-laundering
+          investigation platform. Every AI finding is checked against its evidence before it's
+          saved, every action leaves an audit trail, and a human approves the final call.
+        </p>
+        <p>
+          At Penn State's Think Lab, I work on single-camera 3D motion analysis for Parkinson's
+          disease. A multi-camera triangulation teacher trains a model that only needs one ordinary
+          video, so a clinic doesn't need a camera lab.
+        </p>
+        <p>
+          Before grad school, I built computer vision for government polling stations at VMukti and
+          offline document tools at ISRO, where nothing could touch the internet. On weekends I'm
+          usually at a hackathon.
+        </p>
+        <p class="status">{site.availability}.</p>
+        <p class="actions">
+          <a class="btn btn-primary" href={site.resume}>
+            Download résumé (PDF)
+          </a>
+          <a class="btn btn-ghost" href="/contact">
+            Get in touch
+          </a>
+        </p>
+      </div>
+      <Image
+        class="portrait"
+        src={portrait}
+        alt="Portrait of Het Patel"
+        widths={[240, 480]}
+        sizes="240px"
+        loading="eager"
+      />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 42rem) 15rem;
+    align-items: start;
+  }
+  .bio p {
+    margin: 0 0 1rem;
+  }
+  .status {
+    font: 0.9rem var(--mono);
+    color: var(--ok);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem !important;
+  }
+  .portrait {
+    width: 15rem;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 760px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      grid-row: 1;
+      width: 10rem;
+    }
+  }
+</style>

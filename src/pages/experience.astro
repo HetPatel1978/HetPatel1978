@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ExperienceItem from '../components/ExperienceItem.astro';
+import { sortExperience } from '../lib/order';
+import { formatMonth } from '../lib/dates';
+import { education, site } from '../data/site';
+
+const jobs = sortExperience(await getCollection('experience'));
+const honors = (await getCollection('honors')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.text.localeCompare(b.data.text),
+);
+---
+
+<Base
+  title="Experience"
+  description="Het A Patel's experience: AI lead at TrueFlag AI, graduate research at Penn State's Think Lab, computer vision at VMukti and AI/ML at ISRO, plus education and honors."
+>
+  <div class="wrap">
+    <PageHeader
+      prompt="cat ./experience"
+      title="Experience"
+      intro="Roles, education and honors. The full history is in my résumé."
+    />
+    <p class="resume">
+      <a class="btn btn-ghost" href={site.resume}>
+        Download résumé (PDF)
+      </a>
+    </p>
+
+    <section aria-labelledby="work">
+      <h2 id="work">
+        <span aria-hidden="true">## </span>Work
+      </h2>
+      {jobs.map((job) => (
+        <ExperienceItem job={job} />
+      ))}
+    </section>
+
+    <section aria-labelledby="education">
+      <h2 id="education">
+        <span aria-hidden="true">## </span>Education
+      </h2>
+      <ul class="plain">
+        {education.map((e) => (
+          <li>
+            <h3>{e.school}</h3>
+            <p class="meta">
+              {e.degree} · <time datetime={e.end}>{formatMonth(e.end)}</time> · {e.location}
+            </p>
+            <p>{e.detail}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="honors">
+      <h2 id="honors">
+        <span aria-hidden="true">## </span>Honors and leadership
+      </h2>
+      <ul class="plain honors">
+        {honors.map((h) => (
+          <li>
+            <span class="year">{h.data.year}</span>
+            <span>
+              {h.data.text}
+              {h.data.href && (
+                <>
+                  {' '}
+                  <a href={h.data.href}>
+                    Code<span class="sr-only">: {h.data.text}</span>
+                  </a>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .resume {
+    margin: -0.5rem 0 1rem;
+  }
+  section {
+    margin-top: 2.5rem;
+  }
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  h2 span {
+    color: var(--accent);
+  }
+  .plain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .plain > li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .plain p {
+    margin: 0;
+  }
+  .meta {
+    font: 0.8rem var(--mono);
+    color: var(--muted);
+    margin-bottom: 0.35rem !important;
+  }
+  .honors > li {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: 1rem;
+  }
+  .year {
+    font: 0.85rem/1.9 var(--mono);
+    color: var(--muted);
+  }
+</style>
