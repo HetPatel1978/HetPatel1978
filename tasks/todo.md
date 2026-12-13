@@ -14,7 +14,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Acceptance: static HTML mockups in `design/` (not shipped). Het picks one or requests changes. Tokens (colors, type scale, spacing) are written down from the chosen one.
   - Verify: Het approval recorded here. Contrast of every text pair ≥ 4.5:1 (≥ 3:1 for large text and UI) in both themes.
   - Files: `design/mockup-a.html`, `design/mockup-b.html`, `design/tokens.md`
-- [ ] **T3: Global styles, Base layout, header/nav, footer, theme, 404** (M). Depends on T1, T2.
+- [x] **T3: Global styles, Base layout, header/nav, footer, theme, 404** (M). Done 2026-12-13: 22 e2e tests (Chromium + mobile WebKit) and 6 unit tests pass, axe shows 0 violations in both themes and with the mobile menu open. Per page: about 1.6 KB HTML + 1.7 KB CSS gzipped, plus a 40 KB font (preloaded, `font-display: optional`).
   - Acceptance: skip link, `<details>`-based mobile nav (no JS), current-page `aria-current`, and a résumé link in the header. Theme follows `prefers-color-scheme` with JS off. The toggle is `hidden` until JS runs, then overrides and persists. Self-hosted subset mono font. `/404` page.
   - Verify: Playwright checks that with JS off the nav opens and the theme matches the emulated color scheme, and with JS on the toggle persists across reload. axe on `/404` shows 0 violations.
   - Files: `src/styles/global.css`, `src/layouts/Base.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/components/ThemeToggle.astro`, `src/pages/404.astro`
@@ -70,7 +70,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
 ## Phase 4: Quality gates (target Dec 18)
 
 - [ ] **T13: SEO + headers** (S)
-  - Acceptance: a unique title and description per page, canonical URL, OG/Twitter tags, a 1200×630 OG image, `@astrojs/sitemap`, `robots.txt`. `_headers` sets long-cache immutable for hashed assets and fonts, plus CSP, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`.
+  - Acceptance: a unique title and description per page, canonical URL, OG/Twitter tags, a 1200×630 OG image, `@astrojs/sitemap`, `robots.txt`. `_headers` sets long-cache immutable for hashed assets and fonts, plus CSP, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The CSP must allow the two inline scripts (the theme early-apply in Base.astro and the bundled toggle) by sha256 hash, not with `unsafe-inline`. Replace the placeholder inline `style` on index.astro in T9.
   - Verify: html-validate passes on `dist/`. A test asserts unique titles. The OG card previews in a validator after deploy.
   - Files: `src/layouts/Base.astro`, `public/robots.txt`, `public/_headers`, `public/og.png`, `astro.config.mjs`
 - [ ] **T14: Full e2e + accessibility + privacy suite** (M)

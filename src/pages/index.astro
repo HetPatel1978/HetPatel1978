@@ -1,17 +1,12 @@
 ---
-// Placeholder home page; replaced in T9.
+// Placeholder home page; the real hero and sections land in T9.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Het A Patel</title>
-  </head>
-  <body>
-    <main>
-      <h1>Het A Patel</h1>
-      <p>AI/ML Engineer. New site under construction.</p>
-    </main>
-  </body>
-</html>
+<Base>
+  <div class="wrap" style="padding-block: 4rem">
+    <h1>{site.name}</h1>
+    <p>{site.role}. New site under construction.</p>
+  </div>
+</Base>
