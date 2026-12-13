@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+design/
+tasks/
+/*.md
