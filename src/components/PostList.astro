@@ -1,0 +1,86 @@
+---
+import type { Post } from '../lib/medium';
+import { formatDay } from '../lib/dates';
+
+interface Props {
+  posts: Post[];
+  /** Show excerpts and tags (writing page) or titles only (home). */
+  detailed?: boolean;
+}
+
+const { posts, detailed = false } = Astro.props;
+---
+
+<ul class:list={['posts', { detailed }]}>
+  {posts.map((post) => (
+    <li>
+      <time datetime={post.date}>{formatDay(post.date)}</time>
+      <div>
+        <a href={post.url}>{post.title}</a>
+        {detailed && post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+        {detailed && post.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {post.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .posts > li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.25rem 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  time {
+    font: 0.85rem/1.9 var(--mono);
+    color: var(--muted);
+  }
+  a {
+    color: var(--fg);
+    text-decoration-color: var(--border);
+  }
+  a:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  .detailed a {
+    font-weight: 600;
+  }
+  .excerpt {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    max-width: 44rem;
+  }
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+  }
+  .tags li {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font: 0.75rem var(--mono);
+  }
+  @media (max-width: 520px) {
+    .posts > li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

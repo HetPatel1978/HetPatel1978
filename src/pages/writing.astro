@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+import { PROFILE_URL } from '../lib/medium';
+
+const { posts } = await getPosts();
+---
+
+<Base
+  title="Writing"
+  description="Articles by Het A Patel on Medium about RAG, LLM systems, transformers and applied AI engineering."
+>
+  <div class="wrap page">
+    <p class="prompt" aria-hidden="true">
+      <span>$</span> cat ./writing
+    </p>
+    <h1>Writing</h1>
+    <p class="intro">My latest posts on Medium, newest first. Updated daily.</p>
+    {posts.length > 0 ? <PostList posts={posts} detailed /> : <p>No posts to show right now.</p>}
+    <p class="all">
+      <a href={PROFILE_URL}>All posts on Medium →</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: 3rem 1rem;
+  }
+  .prompt {
+    margin: 0 0 0.75rem;
+    font: 0.9rem var(--mono);
+    color: var(--muted);
+  }
+  .prompt span {
+    color: var(--ok);
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .intro {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+  }
+  .all {
+    margin-top: 2rem;
+    font: 0.9rem var(--mono);
+  }
+</style>

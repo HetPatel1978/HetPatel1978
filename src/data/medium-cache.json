@@ -1,0 +1,104 @@
+[
+  {
+    "title": "I Built a RAG System That Never Hallucinate — Here’s the Exact Architecture",
+    "url": "https://pub.towardsai.net/i-built-a-rag-system-that-never-hallucinate-heres-the-exact-architecture-999bae7fafe8",
+    "date": "2026-06-01T22:01:01.000Z",
+    "excerpt": "The problem every engineering team has but nobody talks about. You’re on-call. It’s 2am. The checkout service is throwing 503s. You need to know: which service is actually broken, who owns it, what…",
+    "tags": [
+      "machine learning",
+      "llm",
+      "artificial intelligence"
+    ]
+  },
+  {
+    "title": "Self-Attention vs Exclusive Self-Attention: A Simpler Way to Think About Context in Transformers",
+    "url": "https://medium.com/@hetp2030/self-attention-vs-exclusive-self-attention-a-simpler-way-to-think-about-context-in-transformers-055c0950a0af",
+    "date": "2026-03-30T10:59:54.000Z",
+    "excerpt": "A look at how Exclusive Self-Attention (XSA) tries to make Transformers focus more on context and less on repeating the token itself. Transformers changed everything. From ChatGPT to code assistants…",
+    "tags": [
+      "chatgpt",
+      "artificial intelligence",
+      "data science"
+    ]
+  },
+  {
+    "title": "Built a PDF-to-Handbook RAG App Under Deadline Pressure (and Learned a Lot in the Edge Cases)",
+    "url": "https://medium.com/@hetp2030/built-a-pdf-to-handbook-rag-app-under-deadline-pressure-and-learned-a-lot-in-the-edge-cases-43103f211ef9",
+    "date": "2026-02-28T02:41:31.000Z",
+    "excerpt": "A funny thing happens when you’re building a RAG app on a deadline: the “happy path” works in 30 minutes… and then the real work begins. Upload a PDF → ask a question → get an answer. Easy. Then you…",
+    "tags": [
+      "rags",
+      "artificial intelligence",
+      "data science"
+    ]
+  },
+  {
+    "title": "The Rise of ChatGPT Agents: OpenAI’s Next Leap in Digital Assistants",
+    "url": "https://medium.com/@hetp2030/the-rise-of-chatgpt-agents-openais-next-leap-in-digital-assistants-7e9119a456a1",
+    "date": "2025-07-18T14:27:14.000Z",
+    "excerpt": "Imagine having a digital assistant that doesn’t just reply to your queries — but actually gets things done for you. Not just answering questions, but making purchases, creating presentations, and…",
+    "tags": [
+      "future of work",
+      "chatgpt",
+      "openai"
+    ]
+  },
+  {
+    "title": "Parameter-Efficient Fine-Tuning of Large Language Models: From LoRA to RLHF",
+    "url": "https://medium.com/@hetp2030/parameter-efficient-fine-tuning-of-large-language-models-from-lora-to-rlhf-c17e166da5df",
+    "date": "2025-06-11T06:03:14.000Z",
+    "excerpt": "Democratizing LLM Customization with Low-Rank Adapters, Quantization, and Human Feedback. Large Language Models (LLMs) like GPT-3/4 have revolutionized NLP but come with prohibitive training and…",
+    "tags": [
+      "qlora quantization",
+      "lora low rank adapters",
+      "hugging face peft"
+    ]
+  },
+  {
+    "title": "Synthetic Reality: Navigating the Deepfake and AI Authenticity Crisis",
+    "url": "https://medium.com/@hetp2030/synthetic-reality-navigating-the-deepfake-and-ai-authenticity-crisis-0b31ef671308",
+    "date": "2025-05-18T16:53:41.000Z",
+    "excerpt": "Imagine watching a news clip where a respected celebrity endorses a financial investment. It’s convincing, the voice unmistakable, the gestures natural — but completely fabricated by artificial…",
+    "tags": [
+      "artificial intelligence",
+      "deepfakes",
+      "digital media"
+    ]
+  },
+  {
+    "title": "Understanding MCP (Model–Centric Programming) in AI: A Shift Towards Smarter Development",
+    "url": "https://medium.com/@hetp2030/understanding-mcp-model-centric-programming-in-ai-a-shift-towards-smarter-development-75de06b9b2c7",
+    "date": "2025-03-23T06:06:00.000Z",
+    "excerpt": "Artificial Intelligence (AI) has evolved dramatically in recent years. From model training and data wrangling to full-fledged deployment pipelines, AI development has become increasingly complex…",
+    "tags": [
+      "machine learning",
+      "large language models",
+      "ai development"
+    ]
+  },
+  {
+    "title": "DeepSeek vs. ChatGPT: The New AI Showdown Reshaping the Future of Technology",
+    "url": "https://medium.com/@hetp2030/deepseek-vs-chatgpt-the-new-ai-showdown-reshaping-the-future-of-technology-be142b0fc2cf",
+    "date": "2025-01-31T15:53:04.000Z",
+    "excerpt": "ChatGPT (OpenAI): Launched in November 2022, ChatGPT became a global sensation for its human-like conversational abilities. Built on the GPT-3.5 and GPT-4 architectures, it excels in creative…",
+    "tags": []
+  },
+  {
+    "title": "From Pixels to Paragraphs: My Journey with OCR and Newspaper Text Extraction.",
+    "url": "https://medium.com/@hetp2030/the-field-of-optical-character-recognition-ocr-has-transformed-our-interaction-with-printed-153356ad83dd",
+    "date": "2025-01-13T13:00:12.000Z",
+    "excerpt": "The field of Optical Character Recognition (OCR) has transformed our interaction with printed materials. From digitizing historical newspapers to streamlining data entry, OCR plays a crucial role in…",
+    "tags": []
+  },
+  {
+    "title": "Efficient image retrieval using CNN",
+    "url": "https://medium.com/@hetp2030/in-the-realm-of-computer-vision-efficient-image-retrieval-stands-as-a-cornerstone-for-various-67a8c0d2c8fa",
+    "date": "2024-12-31T05:47:40.000Z",
+    "excerpt": "Efficient Image Retrieval Using Convolutional Neural Networks and Dimensionality Reduction Techniques. In the realm of computer vision, efficient image retrieval stands as a cornerstone for various…",
+    "tags": [
+      "announcements",
+      "image classification",
+      "artificial intelligence"
+    ]
+  }
+]
