@@ -10,7 +10,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Acceptance: Astro (pinned) + TS strict. Scripts `dev/build/preview/test/test:e2e/lint/format/check` exist as in the spec. `.gitignore` covers `node_modules`, `dist`, `.env*`, `.astro`. A Prettier + ESLint config is in place. Vitest and Playwright run with one smoke test each.
   - Verify: `npm ci && npm run check` passes, and `git check-ignore .env` matches.
   - Files: `package.json`, `astro.config.mjs`, `tsconfig.json`, `.gitignore`, `eslint.config.js`, `.prettierrc`, `vitest.config.ts`, `playwright.config.ts`
-- [ ] **T2: Home page mockups (2 variants, dark + light, mobile + desktop)** (S) 🧑 gate. Mockups ready 2026-12-13, all text tokens ≥ 4.5:1 in both themes; awaiting Het's pick.
+- [x] **T2: Home page mockups** (S). Done 2026-12-13: Het picked **A**, with changes (global reduced-motion stop, short `$ whoami`, name and role as plain text). 375px screenshots in both themes are in `design/screenshots/`; tokens are in `design/tokens.md`. Git author switched to the GitHub noreply address.
   - Acceptance: static HTML mockups in `design/` (not shipped). Het picks one or requests changes. Tokens (colors, type scale, spacing) are written down from the chosen one.
   - Verify: Het approval recorded here. Contrast of every text pair ≥ 4.5:1 (≥ 3:1 for large text and UI) in both themes.
   - Files: `design/mockup-a.html`, `design/mockup-b.html`, `design/tokens.md`
