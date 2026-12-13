@@ -18,7 +18,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Acceptance: skip link, `<details>`-based mobile nav (no JS), current-page `aria-current`, and a résumé link in the header. Theme follows `prefers-color-scheme` with JS off. The toggle is `hidden` until JS runs, then overrides and persists. Self-hosted subset mono font. `/404` page.
   - Verify: Playwright checks that with JS off the nav opens and the theme matches the emulated color scheme, and with JS on the toggle persists across reload. axe on `/404` shows 0 violations.
   - Files: `src/styles/global.css`, `src/layouts/Base.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/components/ThemeToggle.astro`, `src/pages/404.astro`
-- [ ] **T4: Public GitHub repo + Cloudflare Pages preview + CI** (S). Depends on T3. 🧑
+- [x] **T4: Public GitHub repo + Cloudflare Pages preview + CI** (S). Done 2026-12-13: repo is `HetPatel1978/HetPatel1978` (Het's profile repo, with its history merged in and no force-push). gitleaks found no leaks in 22 commits. Cloudflare Pages project `hetapatel` is live at https://hetapatel.pages.dev (Node 26.15.0, live Medium fetch). The GitHub app is limited to this one repo. `ci.yml` runs check + gitleaks.
   - Acceptance: gitleaks passes over the full history *before* the first push. Het creates the public `HetPatel1978/hetapatel-site` repo and connects Cloudflare Pages (build `npm run build`, output `dist`, Node 26). `ci.yml` runs `npm run check` + gitleaks on PRs and pushes.
   - Verify: the skeleton is served at `*.pages.dev`, and the CI run is green.
   - Files: `.github/workflows/ci.yml`, `.nvmrc`
@@ -43,7 +43,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
   - Acceptance: `lib/medium.ts` fetches with a timeout, parses the feed, strips `?source=` from URLs, and gives a plain-text excerpt of ≤ 200 chars. It falls back to `medium-cache.json` on error, non-200, malformed XML or an empty feed, without failing the build. `/writing` lists ≤ 10 posts with `<time datetime>` and a profile link.
   - Verify: Vitest with fixtures (good feed, 500, timeout, malformed, empty) and 100% branch coverage of `medium.ts`. Build with the network blocked still renders posts.
   - Files: `src/lib/medium.ts`, `src/data/medium-cache.json`, `tests/unit/medium.test.ts`, `tests/fixtures/feed.xml`, `src/pages/writing.astro`, `src/components/PostList.astro`
-- [ ] **T9: Home page** (M). Depends on T7, T8.
+- [x] **T9: Home page** (M). Done 2026-12-13: hero, 3 featured projects by rank, latest 3 posts, links to the other pages. The résumé CTA is above the fold at 375×667. `build.format: 'file'` removes the pages.dev 308 trailing-slash redirect.
   - Acceptance: hero with name, role, availability ("full-time AI/ML Engineer roles from January 2027") and a résumé CTA, all visible above the fold at 375×667. Exactly 3 featured projects (NHTSA, TULIP, TokenForge), the latest 3 posts, and links to the other pages.
   - Verify: Playwright checks for 3 featured cards with the correct titles, the résumé link above the fold on a mobile viewport, and 0 axe violations.
   - Files: `src/pages/index.astro`, `src/components/Hero.astro`
@@ -52,15 +52,15 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
 
 ## Phase 3: Remaining pages (target Dec 16–17)
 
-- [ ] **T10: Publications content + /research** (S). Depends on T3, T6.
+- [x] **T10: Publications content + /research** (S). Done 2026-12-13: 4 entries; the Parkinson's abstract has no preliminary results. **Figure left out:** the pipeline diagram from the live site contains a 2D/3D results table, so it waits for Het's decision.
   - Acceptance: 4 entries, newest first. Het's name is highlighted with `<strong>` rather than color alone. Each entry shows status, venue, year and a DOI/link where one exists. The abstract is in `<details>`. The Parkinson's figure goes through `astro:assets` with alt text. The Parkinson's abstract omits the preliminary results (50% / 31%), and a test asserts they are absent.
   - Verify: Playwright + axe. Image has width and height, and CLS < 0.05.
   - Files: `src/content/publications/*.md`, `src/components/PublicationEntry.astro`, `src/pages/research.astro`, `src/assets/research/*`
-- [ ] **T11: Experience/honors content + /experience + /about** (M). Depends on T3, T6.
+- [x] **T11: Experience/honors content + /experience + /about** (M). Done 2026-12-13: current role first. The Think Lab bullets have no results. The portrait goes through astro:assets (WebP, 240/480w).
   - Acceptance: 4 roles in reverse chronological order, with semantic `<time>` elements. Education and honors are included. `/about` has the bio and an optimized portrait (AVIF/WebP, with alt text).
   - Verify: Playwright + axe on both routes.
   - Files: `src/content/experience/*.md`, `src/content/honors.yaml`, `src/components/ExperienceItem.astro`, `src/pages/experience.astro`, `src/pages/about.astro`
-- [ ] **T12: /contact** (S). Depends on T3, T6.
+- [x] **T12: /contact** (S). Done 2026-12-13: copy buttons appear only with JS and the Clipboard API, and announce via a polite live region.
   - Acceptance: mailto, LinkedIn, GitHub and Medium links plus the résumé download, with no phone. Copy buttons render only with JS and announce "Copied" via `aria-live`.
   - Verify: Playwright with JS off (no copy buttons, links work) and JS on (the button copies and announces). axe shows 0 violations.
   - Files: `src/pages/contact.astro`, `src/components/CopyButton.astro`
