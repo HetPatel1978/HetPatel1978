@@ -1,0 +1,42 @@
+---
+interface Props {
+  /** Decorative shell command shown above the heading, e.g. "ls ./projects". */
+  prompt: string;
+  title: string;
+  intro?: string;
+}
+
+const { prompt, title, intro } = Astro.props;
+---
+
+<header class="page-header">
+  <p class="prompt" aria-hidden="true">
+    <span>$</span> {prompt}
+  </p>
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
+</header>
+
+<style>
+  .page-header {
+    padding-top: 3rem;
+    margin-bottom: 2rem;
+  }
+  .prompt {
+    margin: 0 0 0.75rem;
+    font: 0.9rem var(--mono);
+    color: var(--muted);
+  }
+  .prompt span {
+    color: var(--ok);
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .intro {
+    margin: 0;
+    max-width: 42rem;
+    color: var(--muted);
+  }
+</style>

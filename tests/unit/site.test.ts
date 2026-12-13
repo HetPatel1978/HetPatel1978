@@ -11,6 +11,12 @@ describe('isCurrent', () => {
     expect(isCurrent('/', '/about')).toBe(false);
     expect(isCurrent('/', '/')).toBe(true);
   });
+  it('handles .html paths from the file build format', () => {
+    expect(isCurrent('/', '/index.html')).toBe(true);
+    expect(isCurrent('/projects', '/projects.html')).toBe(true);
+    expect(isCurrent('/about', '/projects.html')).toBe(false);
+    expect(isCurrent('/', '/projects.html')).toBe(false);
+  });
   it('does not match prefixes', () => {
     expect(isCurrent('/project', '/projects')).toBe(false);
   });
