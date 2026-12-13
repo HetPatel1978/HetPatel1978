@@ -1,17 +1,15 @@
-# hetapatel.com
+# Het A Patel
 
-Personal portfolio of Het A Patel. Static [Astro](https://astro.build) site, hosted on Cloudflare Pages.
+AI/ML Engineer finishing an M.S. in Artificial Intelligence at Penn State (December 2026).
+I build agents, LLM systems and computer vision, and I'm open to full-time AI/ML Engineer roles starting January 2027.
+Website: [hetapatel.com](https://hetapatel.com) · LinkedIn: [linkedin.com/in/hetpatel093](https://www.linkedin.com/in/hetpatel093) · Writing: [medium.com/@hetp2030](https://medium.com/@hetp2030)
 
-- Spec: [SPEC.md](SPEC.md)
-- Plan and tasks: [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md)
+## About this repo
 
-## Develop
-
-Requires Node 26 (see `.nvmrc`).
+This repo holds the source of my website, built with [Astro](https://astro.build). You need Node 26 or later.
 
 ```sh
-npm ci
-npx playwright install chromium webkit   # first time only, for e2e tests
-npm run dev       # http://localhost:4321
-npm run check     # lint + unit + build + e2e (what CI runs)
+npm ci            # install
+npm run build     # build the site into dist/
+npm run preview   # preview the built site at http://localhost:4321
 ```
