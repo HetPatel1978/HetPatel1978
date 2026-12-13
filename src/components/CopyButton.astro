@@ -1,0 +1,47 @@
+---
+// Progressive enhancement: hidden without JS (the link next to it still works).
+interface Props {
+  value: string;
+  /** What is copied, for the accessible name, e.g. "email address". */
+  what: string;
+}
+
+const { value, what } = Astro.props;
+---
+
+<button class="copy" type="button" data-copy={value} data-what={what} hidden>
+  Copy<span class="sr-only"> {what}</span>
+</button>
+
+<style>
+  .copy {
+    min-height: 44px;
+    padding: 0 0.8rem;
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: 0.8rem var(--mono);
+    cursor: pointer;
+  }
+  .copy:hover {
+    color: var(--fg);
+  }
+</style>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    if (!navigator.clipboard) continue; // no API: leave the button hidden
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const what = button.dataset.what ?? 'text';
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        if (status) status.textContent = `Copied ${what}.`;
+      } catch {
+        if (status) status.textContent = `Could not copy ${what}. Select it instead.`;
+      }
+    });
+  }
+</script>

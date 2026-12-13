@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+
+test('research lists 4 entries, highlights Het, and shows no TULIP results', async ({ page }) => {
+  await page.goto('/research');
+  await expect(page.locator('article.pub')).toHaveCount(4);
+  await expect(page.locator('article.pub strong', { hasText: 'H. Patel' })).toHaveCount(4);
+  const pd = page.locator('article.pub', { hasText: "Parkinson's Disease" });
+  await expect(pd).toContainText('In preparation');
+  await pd.getByText('Abstract').click();
+  await expect(pd.locator('.abstract')).toBeVisible();
+  await expect(pd).not.toContainText('%');
+  await expect(pd.getByRole('link', { name: /^Paper/ })).toHaveCount(0);
+  await expect(
+    page
+      .locator('article.pub', { hasText: 'DNA Data Storage' })
+      .getByRole('link', { name: /^Paper/ }),
+  ).toHaveAttribute('href', 'https://doi.org/10.22214/ijraset.2025.73089');
+});
+
+test('experience lists 4 roles with current role first, plus education and honors', async ({
+  page,
+}) => {
+  await page.goto('/experience');
+  const roles = await page.locator('article.job h3').allTextContents();
+  expect(roles).toHaveLength(4);
+  expect(roles[0]).toContain('Think Lab');
+  await expect(page.locator('article.job', { hasText: 'Think Lab' })).not.toContainText('%');
+  await expect(
+    page.getByRole('heading', { name: 'The Pennsylvania State University' }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: /Honors/ }).locator('li')).toHaveCount(4);
+});
+
+test('about has the bio, an optimized portrait with alt text, and the résumé', async ({ page }) => {
+  await page.goto('/about');
+  const img = page.getByRole('img', { name: 'Portrait of Het Patel' });
+  await expect(img).toBeVisible();
+  expect(await img.getAttribute('src')).toMatch(/\.(webp|avif)/);
+  expect(await img.getAttribute('width')).toBeTruthy();
+  await expect(page.getByRole('link', { name: 'Download résumé (PDF)' })).toHaveAttribute(
+    'href',
+    '/resume.pdf',
+  );
+});
+
+test.describe('contact without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('links work and copy buttons stay hidden', async ({ page }) => {
+    await page.goto('/contact');
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'hetp2030@gmail.com' }),
+    ).toHaveAttribute('href', 'mailto:hetp2030@gmail.com');
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Download résumé (PDF)' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Copy/ })).toHaveCount(0);
+  });
+});
+
+test('copy button copies the email and announces it', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only in Playwright');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Copy email address' }).click();
+  await expect(page.locator('[data-copy-status]')).toHaveText('Copied email address.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hetp2030@gmail.com');
+});

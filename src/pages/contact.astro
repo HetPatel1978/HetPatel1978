@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CopyButton from '../components/CopyButton.astro';
+import { site } from '../data/site';
+
+const rows = [
+  {
+    label: 'Email',
+    href: `mailto:${site.email}`,
+    text: site.email,
+    copy: site.email,
+    what: 'email address',
+  },
+  {
+    label: 'LinkedIn',
+    href: site.links.linkedin,
+    text: 'linkedin.com/in/hetpatel093',
+    copy: site.links.linkedin,
+    what: 'LinkedIn link',
+  },
+  {
+    label: 'GitHub',
+    href: site.links.github,
+    text: 'github.com/HetPatel1978',
+    copy: site.links.github,
+    what: 'GitHub link',
+  },
+  { label: 'Medium', href: site.links.medium, text: 'medium.com/@hetp2030' },
+  { label: 'Résumé', href: site.resume, text: 'Download résumé (PDF)' },
+];
+---
+
+<Base
+  title="Contact"
+  description="Contact Het A Patel about AI/ML engineering roles, research collaboration and interesting problems: email, LinkedIn, GitHub and résumé."
+>
+  <div class="wrap">
+    <PageHeader
+      prompt="./contact"
+      title="Contact"
+      intro="For AI/ML engineering roles, research collaboration and interesting problems. Email is the fastest way to reach me."
+    />
+    <p class="status">{site.availability}.</p>
+    <dl class="rows">
+      {rows.map((r) => (
+        <div class="row">
+          <dt>{r.label}</dt>
+          <dd>
+            <a href={r.href}>{r.text}</a>
+            {r.copy && r.what && <CopyButton value={r.copy} what={r.what} />}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+</Base>
+
+<style>
+  .status {
+    margin: -0.5rem 0 1.5rem;
+    font: 0.9rem var(--mono);
+    color: var(--ok);
+  }
+  .rows {
+    margin: 0;
+    border-top: 1px solid var(--border);
+    max-width: 44rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  dt {
+    font: 0.85rem var(--mono);
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-width: 0;
+  }
+  dd a {
+    overflow-wrap: anywhere;
+    padding-block: 0.5rem;
+  }
+  @media (max-width: 520px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>
