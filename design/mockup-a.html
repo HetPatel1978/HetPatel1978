@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup A: Terminal session · Het A Patel</title>
+<!-- DESIGN MOCKUP ONLY (T2). Not shipped. Fonts: production self-hosts JetBrains Mono; here the system mono stack stands in. -->
+<style>
+  :root {
+    --bg: #0f1115; --surface: #161a20; --border: #2a303a;
+    --fg: #e6e6e3; --muted: #a3a9b3; --accent: #ffb454; --ok: #7fd88f;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f7f6f2; --surface: #ffffff; --border: #d9d6cc;
+      --fg: #1a1a1a; --muted: #55595f; --accent: #8a5300; --ok: #1f7a35;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f6f2; --surface: #ffffff; --border: #d9d6cc;
+    --fg: #1a1a1a; --muted: #55595f; --accent: #8a5300; --ok: #1f7a35;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 var(--sans); }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--surface); padding: .5rem 1rem; z-index: 10; }
+
+  /* header */
+  header { border-bottom: 1px solid var(--border); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; }
+  .logo { font: 600 1rem var(--mono); color: var(--fg); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.25rem; font: .875rem var(--mono); }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--fg); }
+  nav a[aria-current]::before { content: "./"; color: var(--accent); }
+  .menu { display: none; }
+  .menu summary { list-style: none; cursor: pointer; font: .875rem var(--mono); padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 4px; }
+  .menu summary::-webkit-details-marker { display: none; }
+  @media (max-width: 760px) {
+    .desk { display: none; }
+    .menu { display: block; position: relative; }
+    .menu ul { position: absolute; right: 0; top: 2.75rem; flex-direction: column; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; min-width: 11rem; z-index: 5; }
+    .menu li a { display: block; padding: .7rem 1rem; }
+  }
+  .tools { display: flex; gap: .75rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; font: 500 .875rem var(--mono); padding: .6rem 1rem; border-radius: 4px; text-decoration: none; border: 1px solid var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--bg); }
+  .btn.ghost { color: var(--accent); }
+  .theme { font: .8rem var(--mono); background: none; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: .45rem .6rem; cursor: pointer; }
+
+  /* hero */
+  .hero { padding: 4rem 0 3rem; }
+  .prompt { font: .9rem var(--mono); color: var(--muted); margin: 0 0 1rem; }
+  .prompt b { color: var(--ok); font-weight: 500; }
+  h1 { font: 700 clamp(2.4rem, 8vw, 4.75rem)/1.05 var(--mono); letter-spacing: -.03em; margin: 0 0 1rem; }
+  .cursor { display: inline-block; width: .55em; height: .9em; background: var(--accent); vertical-align: -.05em; margin-left: .1em; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  .role { font: 500 1.15rem var(--mono); color: var(--accent); margin: 0 0 1rem; }
+  .lede { max-width: 40rem; font-size: 1.075rem; color: var(--fg); margin: 0 0 1.5rem; }
+  .status { display: inline-flex; gap: .5rem; align-items: center; font: .85rem var(--mono); color: var(--fg); border: 1px solid var(--border); border-radius: 999px; padding: .35rem .85rem; margin-bottom: 1.75rem; }
+  .status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ok); }
+  .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+  /* sections */
+  section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+  h2 { font: 600 1.25rem var(--mono); margin: 0 0 1.5rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  h2 .ps { color: var(--accent); }
+  h2 a { font: .85rem var(--mono); }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+  .card h3 { font: 600 1.05rem var(--mono); margin: 0; }
+  .card h3 a { color: var(--fg); text-decoration: none; }
+  .card h3 a:hover { color: var(--accent); }
+  .meta { font: .8rem var(--mono); color: var(--muted); margin: 0; }
+  .card p { margin: 0; }
+  .result { font: 500 .875rem var(--mono); color: var(--ok); }
+  .badge { white-space: nowrap; display: inline-block; font: .72rem var(--mono); border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; padding: .05rem .4rem; margin-left: .4rem; vertical-align: .1em; }
+  .tags { list-style: none; padding: 0; margin: auto 0 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tags li { font: .75rem var(--mono); color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: .1rem .45rem; }
+  .links { font: .85rem var(--mono); display: flex; gap: 1rem; }
+
+  .posts { list-style: none; margin: 0; padding: 0; }
+  .posts li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px dashed var(--border); }
+  .posts time { font: .85rem var(--mono); color: var(--muted); }
+  .posts a { color: var(--fg); text-decoration: none; }
+  .posts a:hover { color: var(--accent); text-decoration: underline; }
+  @media (max-width: 520px) { .posts li { grid-template-columns: 1fr; gap: .2rem; } }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; font: .85rem var(--mono); color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  footer a { color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#" aria-label="Het A Patel, home"><span>~/</span>het.patel</a>
+    <nav aria-label="Primary" class="desk">
+      <ul>
+        <li><a href="#" aria-current="page">home</a></li><li><a href="#">about</a></li><li><a href="#">experience</a></li>
+        <li><a href="#">projects</a></li><li><a href="#">research</a></li><li><a href="#">writing</a></li><li><a href="#">contact</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <button class="theme" type="button" id="theme" hidden>theme: auto</button>
+      <details class="menu">
+        <summary aria-label="Menu">menu</summary>
+        <nav aria-label="Primary mobile">
+          <ul>
+            <li><a href="#" aria-current="page">home</a></li><li><a href="#">about</a></li><li><a href="#">experience</a></li>
+            <li><a href="#">projects</a></li><li><a href="#">research</a></li><li><a href="#">writing</a></li><li><a href="#">contact</a></li>
+            <li><a href="#">resume.pdf</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <p class="prompt" aria-hidden="true"><b>het@portfolio</b>:~$ whoami</p>
+    <h1>Het A Patel<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="role">AI/ML Engineer · agents, LLM systems, computer vision</p>
+    <p class="lede">M.S. in Artificial Intelligence at Penn State (Dec 2026). I build AI systems people can trust in high-stakes settings: explainable anti-money-laundering investigations, single-camera 3D motion analysis for Parkinson's disease, and multi-agent tools, end to end from model to API to interface.</p>
+    <p class="status">Open to full-time AI/ML Engineer roles from January 2027</p>
+    <div class="ctas">
+      <a class="btn primary" href="#">↓ Download résumé <span class="sr-only">(PDF)</span></a>
+      <a class="btn ghost" href="#">ls ./projects</a>
+    </div>
+  </div>
+
+  <section aria-labelledby="featured">
+    <div class="wrap">
+      <h2 id="featured"><span><span class="ps" aria-hidden="true">$ </span>featured projects</span><a href="#">all 8 projects →</a></h2>
+      <div class="grid">
+        <article class="card">
+          <h3><a href="#">NHTSA Defect Signal Agent</a><span class="badge">in progress</span></h3>
+          <p class="meta">2026 · Personal project</p>
+          <p>Agentic AI platform that analyzes NHTSA vehicle complaints to flag emerging safety defects.</p>
+          <ul class="tags" aria-label="Tech stack"><li>Databricks</li><li>Spark</li><li>Delta Lake</li><li>Unity Catalog</li><li>Vector Search</li><li>LangGraph</li><li>MLflow</li></ul>
+          <p class="links"><a href="#">Code<span class="sr-only">: NHTSA Defect Signal Agent</span></a></p>
+        </article>
+        <article class="card">
+          <h3><a href="#">TULIP monocular pipeline</a></h3>
+          <p class="meta">2025–present · Think Lab, Penn State</p>
+          <p>Single-camera 3D motion analysis for Parkinson's disease: multi-view geometry supervises training, so inference needs only one RGB video.</p>
+          <ul class="tags" aria-label="Tech stack"><li>3D pose estimation</li><li>Knowledge distillation</li><li>PyTorch</li><li>SAM 3D Body</li></ul>
+          <p class="links"><a href="#">Research<span class="sr-only">: TULIP monocular pipeline</span></a></p>
+        </article>
+        <article class="card">
+          <h3><a href="#">TokenForge</a></h3>
+          <p class="meta">2026 · c0mpiled-15 Hackathon</p>
+          <p>A team of six AI agents that rewrites a small language model's core kernel, with Atlas Vector Search as agent memory.</p>
+          <p class="result">~7.8× faster generation · Winner, Best Use of MongoDB</p>
+          <ul class="tags" aria-label="Tech stack"><li>Multi-agent</li><li>LLM</li><li>MongoDB Atlas</li><li>Vector search</li></ul>
+          <p class="links"><a href="#">Code<span class="sr-only">: TokenForge</span></a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="writing">
+    <div class="wrap">
+      <h2 id="writing"><span><span class="ps" aria-hidden="true">$ </span>latest writing</span><a href="#">all posts →</a></h2>
+      <ul class="posts">
+        <li><time datetime="2026-06-01">2026-06-01</time><a href="#">I Built a RAG System That Never Hallucinate — Here's the Exact Architecture</a></li>
+        <li><time datetime="2026-03-30">2026-03-30</time><a href="#">Self-Attention vs Exclusive Self-Attention: A Simpler Way to Think About Context in Transformers</a></li>
+        <li><time datetime="2026-02-28">2026-02-28</time><a href="#">Built a PDF-to-Handbook RAG App Under Deadline Pressure (and Learned a Lot in the Edge Cases)</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Het A Patel</span>
+    <span><a href="#">hetp2030@gmail.com</a> · <a href="#">GitHub</a> · <a href="#">LinkedIn</a> · <a href="#">Medium</a> · <a href="#">resume.pdf</a></span>
+  </div>
+</footer>
+<script>
+  // Progressive enhancement: toggle only appears with JS. Cycles auto → dark → light.
+  (function () {
+    var b = document.getElementById('theme'), root = document.documentElement, modes = ['auto', 'dark', 'light'];
+    var cur = localStorage.getItem('theme') || 'auto';
+    function apply(m) { if (m === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', m); b.textContent = 'theme: ' + m; }
+    apply(cur); b.hidden = false;
+    b.addEventListener('click', function () { cur = modes[(modes.indexOf(cur) + 1) % 3]; localStorage.setItem('theme', cur); apply(cur); });
+  })();
+</script>
+</body>
+</html>
