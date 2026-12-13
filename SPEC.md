@@ -83,8 +83,8 @@ Full check:   npm run check            # lint + test + build + test:e2e (what CI
 SPEC.md                    → this file
 astro.config.mjs
 public/
-  resume/Het_A_Patel_Resume.pdf  → served at /resume.pdf via redirect (see _redirects)
-  _redirects               → Cloudflare Pages redirects (/resume.pdf, old #hash fallbacks n/a)
+  resume.pdf               → redacted résumé (no phone), served at /resume.pdf; built by scripts/redact-resume.py
+  _redirects               → Cloudflare Pages redirects (if any are needed)
   _headers                 → cache + security headers
   fonts/                   → self-hosted subset woff2
   favicon.svg

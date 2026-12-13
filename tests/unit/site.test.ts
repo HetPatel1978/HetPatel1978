@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isCurrent, nav, site } from '../../src/data/site';
+import { containsPhone } from '../../src/lib/phone';
 
 describe('isCurrent', () => {
   it('matches with or without a trailing slash', () => {
@@ -28,6 +29,6 @@ describe('site data', () => {
     ]);
   });
   it('contains no phone number', () => {
-    expect(JSON.stringify(site)).not.toMatch(/\+?\d[\d\s().-]{8,}\d/);
+    expect(containsPhone(JSON.stringify(site))).toBe(false);
   });
 });

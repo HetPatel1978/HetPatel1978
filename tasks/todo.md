@@ -27,7 +27,7 @@ Definition of done for every task: `npm run check` passes, no new lint suppressi
 
 ## Phase 2: Content and core pages (target Dec 15–16)
 
-- [ ] **T5: Redacted résumé at /resume.pdf** (S). Source: the PDF embedded in the live site (confirmed latest)
+- [x] **T5: Redacted résumé at /resume.pdf** (S). Done 2026-12-13: the contact line was removed with true redaction and rewritten without the phone (same position, metric-identical Times, 4 links re-created). The pdf.js text test passes and fails on the unredacted original (negative control). Source: the PDF embedded in the live site (confirmed latest)
   - Acceptance: the phone number is removed with true redaction, and the rest of the PDF is unchanged. The file is served at `/resume.pdf` with `Content-Type: application/pdf`. A unit test extracts the PDF text and asserts there is no phone pattern.
   - Verify: `npm test`. Open the PDF in a browser and confirm it looks right with no black box artifacts beyond the line.
   - Files: `public/resume.pdf`, `tests/unit/resume.test.ts`, `scripts/redact-resume.py` (run once, kept for re-use)
