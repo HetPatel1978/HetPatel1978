@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PublicationEntry from '../components/PublicationEntry.astro';
+import { sortPublications } from '../lib/order';
+
+const publications = sortPublications(await getCollection('publications'));
+---
+
+<Base
+  title="Research"
+  description="Papers and reports by Het A Patel: monocular 3D motion analysis for Parkinson's disease, transformer OCR and NLP, DNA data storage and image retrieval."
+>
+  <div class="wrap">
+    <PageHeader
+      prompt="ls ./research"
+      title="Research"
+      intro="Papers and reports, newest first. My name is underlined in author lists."
+    />
+    <div class="list">
+      {publications.map((publication) => (
+        <PublicationEntry publication={publication} />
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list {
+    border-top: 1px solid var(--border);
+  }
+</style>
