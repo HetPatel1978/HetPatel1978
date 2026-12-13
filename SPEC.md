@@ -93,7 +93,7 @@ src/
   layouts/Base.astro       → <head>, skip link, header/nav, footer
   components/              → Header, Footer, ProjectCard, PublicationEntry, ExperienceItem, PostList, ThemeToggle, ...
   content/
-    config.ts              → Zod schemas
+    schemas.ts             → Zod schemas (unit-tested); wired up in src/content.config.ts
     projects/*.md          → one file per project (8)
     experience/*.md        → one file per role
     publications/*.md      → one file per paper/report
@@ -116,12 +116,12 @@ lighthouserc.json          → budgets
 ## Content Model
 
 ```ts
-// src/content/config.ts (shape, not final code)
+// src/content/schemas.ts (shape; see the file for the exact Zod schemas)
 projects: {
   title: string;            // "TokenForge"
   summary: string;          // one sentence: what it is
   status?: 'in-progress';   // shown as a badge, e.g. NHTSA (no results yet)
-  featured?: boolean;       // true for NHTSA, TULIP, TokenForge (shown on home)
+  featured?: 1 | 2 | 3;     // home-page rank: NHTSA 1, TULIP 2, TokenForge 3; absent = not featured
   result?: string;          // "7.8× faster generation", "Winner, Best Use of MongoDB"
   context?: string;         // "c0mpiled-15 Hackathon", "Built at ISRO", "Penn State Think Lab"
   stack: string[];          // shown as tags
