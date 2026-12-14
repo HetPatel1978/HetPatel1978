@@ -6,7 +6,7 @@ featured: 2
 context: Think Lab, Penn State
 stack: [3D pose estimation, Computer vision, PyTorch]
 links:
-  - { label: Research, href: /research }
+  - { label: See the full pipeline, href: /research#monocular-3d-parkinsons-figure }
 date: 2025-10
 end: present
 ---

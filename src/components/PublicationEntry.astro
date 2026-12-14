@@ -30,7 +30,13 @@ const STATUS_LABEL = {
     />
   )}
   {diagram && (
-    <figure class="dg-well pub-fig" role="img" aria-label={diagram.alt} data-enter>
+    <figure
+      id={`${publication.id}-figure`}
+      class="dg-well pub-fig"
+      role="img"
+      aria-label={diagram.alt}
+      data-enter
+    >
       <Fragment set:html={diagram.svg} />
     </figure>
   )}
@@ -74,6 +80,7 @@ const STATUS_LABEL = {
   /* The well spans the card's inner width; the drawing fills it. */
   .pub-fig {
     margin-bottom: var(--space-6);
+    scroll-margin-top: var(--space-8);
   }
   .pub :global(img) {
     width: 100%;

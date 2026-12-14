@@ -36,6 +36,22 @@ test('hero is stacked: name, role, statement, intro, status, buttons; the highli
   expect(new Set(lefts).size).toBe(1);
 });
 
+test('the TULIP card keeps the simple diagram and links to the full pipeline figure', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const card = page.locator('article.project', { hasText: 'TULIP monocular pipeline' });
+  await expect(card.getByRole('img')).toHaveAttribute('aria-label', /single-camera video/);
+  const link = card.getByRole('link', { name: /See the full pipeline/ });
+  await expect(link).toHaveAttribute('href', '/research#monocular-3d-parkinsons-figure');
+  await link.click();
+  await expect(page).toHaveURL(/\/research#monocular-3d-parkinsons-figure$/);
+  await expect(page.locator('#monocular-3d-parkinsons-figure')).toHaveAttribute(
+    'aria-label',
+    /multi-view teacher/,
+  );
+});
+
 test('the page ends after Latest writing (no "More." section)', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'More.' })).toHaveCount(0);

@@ -31,7 +31,10 @@ test('TULIP card has no results and no code link, and links to research', async 
   const tulip = page.locator('article.card', { hasText: 'TULIP monocular pipeline' });
   await expect(tulip.locator('.result')).toHaveCount(0);
   await expect(tulip.getByRole('link', { name: /^Code/ })).toHaveCount(0);
-  await expect(tulip.getByRole('link', { name: /^Research/ })).toHaveAttribute('href', '/research');
+  await expect(tulip.getByRole('link', { name: /^See the full pipeline/ })).toHaveAttribute(
+    'href',
+    '/research#monocular-3d-parkinsons-figure',
+  );
   await expect(tulip).not.toContainText('%');
 });
 

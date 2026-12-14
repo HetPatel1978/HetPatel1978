@@ -14,7 +14,7 @@ const href = z
   );
 
 export const linkSchema = z.object({
-  label: z.enum(['Code', 'Paper', 'Demo', 'Write-up', 'Site', 'Research']),
+  label: z.enum(['Code', 'Paper', 'Demo', 'Write-up', 'Site', 'Research', 'See the full pipeline']),
   href,
 });
 
