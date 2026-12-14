@@ -41,7 +41,7 @@ const formulas: Formula[] = [
         style={[
           `--x:${f.x}%;--y:${f.y}%;--a:${anchor(f.x)}`,
           f.m ? `--mx:${f.m[0]}%;--my:${f.m[1]}%;--ma:${anchor(f.m[0])}` : '',
-          `--d:${13 + (i % 5) * 2.7}s;--o:${-(i * 2.9).toFixed(1)}s;--p:float-${path(f.x, i)}`,
+          `--d:${7 + (i % 5) * 1.5}s;--o:${-(i * 1.7).toFixed(1)}s;--p:float-${path(f.x, i)}`,
         ].join(';')}
       ></span>
     ))}
@@ -91,7 +91,7 @@ const formulas: Formula[] = [
     font: 400 var(--text-sm) / 1 var(--mono);
     white-space: nowrap;
     color: var(--fg-soft);
-    opacity: 0.45;
+    opacity: 0.7;
     animation: var(--p) var(--d) ease-in-out var(--o) infinite;
     will-change: transform, opacity;
   }
@@ -99,59 +99,59 @@ const formulas: Formula[] = [
   .f::before {
     content: attr(data-t);
   }
-  /* Three slow, looping paths (up to ~40px across, ~24px up and down) with a gentle fade,
+  /* Three slow, looping paths (up to ~40px across, ~24px up and down, 7–13s per loop) with a gentle fade,
      so the formulas wander like they are floating in the page. Transform and opacity only. */
   @keyframes float-a {
     0%,
     100% {
       transform: translate(0, 0);
-      opacity: 0.45;
+      opacity: 0.7;
     }
     25% {
       transform: translate(22px, -16px);
-      opacity: 0.25;
+      opacity: 0.45;
     }
     50% {
       transform: translate(38px, 6px);
-      opacity: 0.55;
+      opacity: 0.85;
     }
     75% {
       transform: translate(14px, 22px);
-      opacity: 0.3;
+      opacity: 0.5;
     }
   }
   @keyframes float-b {
     0%,
     100% {
       transform: translate(0, 0);
-      opacity: 0.35;
+      opacity: 0.6;
     }
     30% {
       transform: translate(-26px, 18px);
-      opacity: 0.55;
+      opacity: 0.85;
     }
     60% {
       transform: translate(-40px, -10px);
-      opacity: 0.25;
+      opacity: 0.45;
     }
     85% {
       transform: translate(-12px, -22px);
-      opacity: 0.5;
+      opacity: 0.75;
     }
   }
   @keyframes float-c {
     0%,
     100% {
       transform: translate(0, 0);
-      opacity: 0.5;
+      opacity: 0.75;
     }
     33% {
       transform: translate(18px, 24px);
-      opacity: 0.25;
+      opacity: 0.45;
     }
     66% {
       transform: translate(-24px, 12px);
-      opacity: 0.5;
+      opacity: 0.75;
     }
   }
   /* Phones: a smaller loop, since the formulas sit close to the screen edges. */
@@ -159,11 +159,11 @@ const formulas: Formula[] = [
     0%,
     100% {
       transform: translate(0, 0);
-      opacity: 0.45;
+      opacity: 0.7;
     }
     50% {
       transform: translate(0, -10px);
-      opacity: 0.25;
+      opacity: 0.45;
     }
   }
   @media (prefers-reduced-motion: reduce) {
