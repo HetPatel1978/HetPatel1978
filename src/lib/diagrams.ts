@@ -1,5 +1,3 @@
-import { tulipPipeline } from './tulip-pipeline';
-
 // Hand-drawn SVG architecture diagrams for featured projects, keyed by project id.
 // Each part is wrapped in a step (.st, --i = order) so it can draw in once on scroll.
 // Labels only restate facts already on the project card; no metrics beyond the card's result.
@@ -250,19 +248,23 @@ const dnaRead: Step[] = [
   { label: 'CORRECT', text: 'Neural error|correction', cls: 'ac' },
   { label: 'READ', text: 'Sequencing|(noisy reads)' },
 ];
-const dna = wide(
-  236,
-  `${marker('dg-r3')}
-${row('dg-r3', 34, 4, 196, 22, dnaWrite)}
-${arrow(5, 'M758 94V150', 'dg-r3')}
-${dnaRead
+// Two rows of four: the top row runs left to right, turns down, and the bottom row
+// (given left to right) runs back right to left. Same frame as the DNA figure.
+const loop = (id: string, top: Step[], bottom: Step[]) =>
+  wide(
+    236,
+    `${marker(id)}
+${row(id, 34, 4, 196, 22, top)}
+${arrow(5, 'M758 94V150', id)}
+${bottom
   .map((st, i) => {
     const x = 4 + i * 218;
     return label(8 - i, x, 146, st.label) + box(8 - i, x, 156, 196, 60, st.text.split('|'), st.cls);
   })
   .join('')}
-${[0, 1, 2].map((i) => arrow(9 - i, `M${4 + (i + 1) * 218} 186H${4 + i * 218 + 198}`, 'dg-r3')).join('')}`,
-);
+${[0, 1, 2].map((i) => arrow(9 - i, `M${4 + (i + 1) * 218} 186H${4 + i * 218 + 198}`, id)).join('')}`,
+  );
+const dna = loop('dg-r3', dnaWrite, dnaRead);
 const dnaNarrow = stack('dg-rn3', [
   ...dnaWrite
     .map((st) => ({ ...st, text: st.text.replace('|', ' ') }))
@@ -275,6 +277,33 @@ const dnaNarrow = stack('dg-rn3', [
     ),
   ...[...dnaRead].reverse().map((st) => ({ ...st, text: st.text.replace('|', ' ') })),
 ]);
+
+const tulipTop: Step[] = [
+  { label: 'DETECT', text: 'Grounding DINO|“person” prompt' },
+  { label: 'FILTER', text: 'Filter boxes|geometry-based rules' },
+  { label: '2D POSE', text: 'RTMW whole-body|2D keypoints' },
+  { label: 'TEACHER', text: 'Multi-view teacher|weighted triangulation' },
+];
+const tulipBottom: Step[] = [
+  { label: 'OUTPUT', text: '3D|estimation', cls: 'ao' },
+  { label: 'STUDENT', text: 'Monocular student|one RGB video', cls: 'ac' },
+  { label: 'FIT', text: 'MHR body-model|fit' },
+  { label: 'WEIGHT', text: 'Per-joint|reliability' },
+];
+const tulipResearch = loop('dg-r4', tulipTop, tulipBottom);
+// Phones: the caps label carries part of the meaning, so long boxes get a shorter line.
+const tulipShort: Record<string, string> = {
+  FILTER: 'Geometry-based box filter',
+  TEACHER: 'Weighted triangulation',
+  STUDENT: 'Monocular student',
+};
+const tulipResearchNarrow = stack(
+  'dg-rn4',
+  [...tulipTop, ...[...tulipBottom].reverse()].map((st) => ({
+    ...st,
+    text: tulipShort[st.label] ?? st.text.replace('|', ' '),
+  })),
+);
 
 export interface Diagram {
   svg: string;
@@ -291,8 +320,11 @@ export const diagrams: Record<string, Diagram> = {
     svg: tulip + tulipNarrow,
     alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
   },
-  // Research page: Het's full TULIP pipeline (the home card keeps the simple diagram).
-  'monocular-3d-parkinsons': tulipPipeline,
+  // Research page: the main flow of Het's TULIP pipeline at the same scale as the other papers.
+  'monocular-3d-parkinsons': {
+    svg: tulipResearch + tulipResearchNarrow,
+    alt: 'Pipeline: Grounding DINO detects the person, geometry-based rules filter the boxes, and RTMW gives whole-body 2D keypoints. A multi-view teacher triangulates each joint with weights, scores per-joint reliability and fits the MHR body model; that supervision trains a monocular student that gives 3D estimation from one RGB video.',
+  },
   tokenforge: {
     svg: tokenforge + tokenforgeNarrow,
     alt: 'Loop: six agents rewrite a small language model kernel, a benchmark scores each rewrite, and results go to MongoDB Atlas vector memory that the agents consult on later runs.',

@@ -93,3 +93,19 @@ test('copy button copies the email and announces it', async ({ page, context, br
   await expect(page.locator('[data-copy-status]')).toHaveText('Copied email address.');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hetp2030@gmail.com');
 });
+
+test('every paper diagram uses the same frame, with no equations or tables', async ({ page }) => {
+  await page.goto('/research');
+  const figures = page.locator('figure.dg-well');
+  await expect(figures).toHaveCount(4);
+  const boxes = await figures.evaluateAll((els) =>
+    els.map((el) => ({
+      viewBox: el.querySelector('svg.dg-w')?.getAttribute('viewBox')?.split(' ')[2],
+      width: Math.round(el.getBoundingClientRect().width),
+      extras: el.querySelectorAll('foreignObject, table').length,
+    })),
+  );
+  for (const b of boxes) {
+    expect(b).toEqual({ viewBox: '860', width: boxes[0].width, extras: 0 });
+  }
+});
