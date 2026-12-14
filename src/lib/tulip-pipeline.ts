@@ -5,53 +5,89 @@
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Mini math markup: a_{sub} and b^{sup} become shifted, smaller tspans. */
-const math = (src: string, size: number) => {
-  const parts: string[] = [];
-  let shift = 0;
-  const push = (t: string, d: number) => {
-    const dy = d - shift;
-    shift = d;
-    const attrs = `${dy ? ` dy="${dy}"` : ''}${d ? ` font-size="${Math.round(size * 0.7)}"` : ''}`;
-    parts.push(`<tspan${attrs}>${esc(t)}</tspan>`);
-  };
-  const isMark = (i: number) => (src[i] === '_' || src[i] === '^') && src[i + 1] === '{';
-  let i = 0;
-  while (i < src.length) {
-    if (isMark(i)) {
-      const end = src.indexOf('}', i);
-      push(src.slice(i + 2, end), src[i] === '_' ? 4 : -6);
-      i = end + 1;
-    } else {
-      let j = i;
-      while (j < src.length && !isMark(j)) j++;
-      push(src.slice(i, j), 0);
-      i = j;
-    }
+/**
+ * Mini math markup rendered as HTML inside a foreignObject, so fractions stack like the
+ * original figure: \frac{a}{b}, x^{sup}_{sub} (stacked when both), \big( \big), \rm{..},
+ * \bf{..}, \quad.
+ */
+const group = (src: string, open: number) => {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}' && --depth === 0) return { inner: src.slice(open + 1, i), end: i + 1 };
   }
-  if (shift) parts.push(`<tspan dy="${-shift}"></tspan>`);
-  return parts.join('');
+  throw new Error(`Unbalanced braces in ${src}`);
 };
 
-const EQ3 =
-  's(B^{(i)}_{v,t}) = d^{(i)}_{v,t} a^{(i)}_{v,t} (1 − |c^{(i)}_{x,v,t} − 0.5| / 2) 𝟙_{valid}(B^{(i)}_{v,t}),  (3)';
-const EQ3_A = 's(B^{(i)}_{v,t}) = d^{(i)}_{v,t} a^{(i)}_{v,t} (1 − |c^{(i)}_{x,v,t} − 0.5| / 2)';
-const EQ3_B = '· 𝟙_{valid}(B^{(i)}_{v,t}),  (3)';
-const KP = 'û_{v,t,j} ∈ ℝ^{2},     γ_{v,t,j} ∈ [0, 1].';
-const DICT = 'dict(boxes, Keypoints-2d, confidences)';
-const ETA = 'η_{t,j} = m_{t,j} γ̄_{t,j} (|V_{t,j}| / V) exp(−e^{2}_{t,j} / 2σ^{2}_{e})';
+const mathHtml = (src: string): string => {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const rest = src.slice(i);
+    const cmd = /^\\(frac|rm|bf|big|quad)/.exec(rest);
+    if (cmd) {
+      i += cmd[0].length;
+      if (cmd[1] === 'frac') {
+        const num = group(src, i);
+        const den = group(src, num.end);
+        out += `<span class="fr"><span>${mathHtml(num.inner)}</span><span>${mathHtml(den.inner)}</span></span>`;
+        i = den.end;
+      } else if (cmd[1] === 'big') {
+        out += `<span class="bp">${esc(src[i])}</span>`;
+        i += 1;
+      } else if (cmd[1] === 'quad') {
+        out += '<span class="q"></span>';
+      } else {
+        const g = group(src, i);
+        out += `<span class="${cmd[1]}">${mathHtml(g.inner)}</span>`;
+        i = g.end;
+      }
+    } else if ((src[i] === '^' || src[i] === '_') && src[i + 1] === '{') {
+      const first = group(src, i + 1);
+      const other = src[i] === '^' ? '_' : '^';
+      if (src[first.end] === other && src[first.end + 1] === '{') {
+        const second = group(src, first.end + 1);
+        const [sup, sub] = src[i] === '^' ? [first, second] : [second, first];
+        out += `<span class="ss"><span>${mathHtml(sup.inner)}</span><span>${mathHtml(sub.inner)}</span></span>`;
+        i = second.end;
+      } else {
+        const tag = src[i] === '^' ? 'sup' : 'sub';
+        out += `<${tag}>${mathHtml(first.inner)}</${tag}>`;
+        i = first.end;
+      }
+    } else {
+      out += esc(src[i]);
+      i += 1;
+    }
+  }
+  return out;
+};
+
+const eq = (x: number, y: number, w: number, h: number, src: string, lead = '') =>
+  `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="eq"><span class="eqi">${lead ? `<span class="lead">${esc(lead)}</span>` : ''}${mathHtml(src)}</span></div></foreignObject>`;
+
+const B = 'B^{(i)}_{v,t}';
+const EQ3_A = `s(${B}) = d^{(i)}_{v,t}a^{(i)}_{v,t}\\big(1 − \\frac{|c^{(i)}_{x,v,t} − 0.5|}{2}\\big)`;
+const EQ3_B = `𝟙_{\\rm{valid}}(${B}), \\quad\\rm{(3)}`;
+const EQ3 = `${EQ3_A} ${EQ3_B}`;
+const KP = '\\bf{û}_{v,t,j} ∈ ℝ^{2},\\quad\\quad γ_{v,t,j} ∈ [0, 1].';
+const DICT = '\\rm{dict(boxes, Keypoints-2d, confidences)}';
+const ETA =
+  'η_{t,j} = m_{t,j}γ̄_{t,j}\\frac{|𝒱_{t,j}|}{V} \\rm{exp}\\big(−\\frac{e^{2}_{t,j}}{2σ^{2}_{e}}\\big)';
 
 interface Step {
   lines: string[];
   math?: string[];
+  /** Small label before the first equation line (the original's "Then"). */
+  lead?: string;
   /** Caps label beside the arrow that leads into this step. */
   cap?: string;
 }
 
 const LEFT: Step[] = [
   { lines: ['Grounding DINO (SwinT-OGC)', 'Prompt as “person”'] },
-  { lines: ['Filter boxes (Geometry Based Rules-)'], math: [EQ3] },
-  { lines: ['Padded patient crops (tracking)'], cap: 'THEN' },
+  { lines: ['Filter boxes (Geometry Based Rules-)'], math: [EQ3], lead: 'Then' },
+  { lines: ['Padded patient crops (tracking)'] },
   { lines: ['Each cropped RGB, whole-body 2D - RTMW'] },
   { lines: ['Keypoints û and confidence γ'], math: [KP] },
   { lines: ['Map coordinates → full image'], math: [DICT] },
@@ -107,7 +143,7 @@ const column = (
   w: number,
   y0: number,
   id: string,
-  o: { lh: number; mathSize: number; mathLh: number; gap: number; centerCaps?: boolean },
+  o: { lh: number; mathLh: number; gap: number; centerCaps?: boolean },
 ) => {
   let y = y0;
   const gapFor = (s: Step | undefined) => (o.centerCaps && s?.cap ? 56 : o.gap);
@@ -126,17 +162,19 @@ const column = (
         if (st.cap) out += cap(cx + 10, y - g / 2, st.cap);
       }
     }
-    const textH = Math.max(48, 26 + st.lines.length * o.lh);
     const mathN = st.math?.length ?? 0;
-    const h = textH + (mathN ? mathN * o.mathLh + 10 : 0);
+    const h = mathN
+      ? 20 + st.lines.length * o.lh + mathN * o.mathLh + 12
+      : Math.max(48, 26 + st.lines.length * o.lh);
     out += box(x, y, w, h, mathN ? [] : st.lines, 'bx', '', o.lh);
     if (mathN) {
-      const top = y + 24;
-      out += `<text x="${x + w / 2}" y="${top}" text-anchor="middle" dominant-baseline="central">${st.lines
-        .map((l, k) => `<tspan x="${x + w / 2}" dy="${k ? o.lh : 0}">${esc(l)}</tspan>`)
+      const cx = x + w / 2;
+      out += `<text x="${cx}" y="${y + 20 + o.lh / 2}" text-anchor="middle" dominant-baseline="central">${st.lines
+        .map((l, k) => `<tspan x="${cx}" dy="${k ? o.lh : 0}">${esc(l)}</tspan>`)
         .join('')}</text>`;
       st.math!.forEach((m, k) => {
-        out += `<text x="${x + w / 2}" y="${top + st.lines.length * o.lh + 14 + k * o.mathLh}" text-anchor="middle" dominant-baseline="central" class="math">${math(m, o.mathSize)}</text>`;
+        const my = y + 20 + st.lines.length * o.lh + 4 + k * o.mathLh;
+        out += eq(x + 8, my, w - 16, o.mathLh, m, k === 0 ? st.lead : '');
       });
     }
     y += h + gapFor(steps[i + 1]);
@@ -164,7 +202,7 @@ const table = (x: number, y: number, c0: number, c: number, rh: number) => {
 
 const MEDIAPIPE = [
   'b:Media pipe (Only Parts), No Padding,',
-  'b:Confidence score as R̂',
+  'b:Confidence score as R',
   '(with Linear Regression)',
 ];
 
@@ -197,7 +235,7 @@ function wideLayout(): string {
   );
   g += arrow('M965 370H987', id);
   g += box(995, 320, 165, 100, ['b:Monocular Student', 'b:3D Estimation'], 'stage');
-  const o = { lh: 19, mathSize: 17, mathLh: 26, gap: 30 };
+  const o = { lh: 19, mathLh: 58, gap: 30 };
   const y0 = 476;
   g += arrow(`M550 420V444H290V${y0 - 3}`, id);
   g += arrow(`M842 420V444H875V${y0 - 3}`, id);
@@ -211,7 +249,7 @@ function narrowLayout(): string {
   const id = 'tp-an';
   const x = 20;
   const w = 300;
-  const o = { lh: 18, mathSize: 14, mathLh: 22, gap: 30, centerCaps: true };
+  const o = { lh: 18, mathLh: 50, gap: 30, centerCaps: true };
   let g = markerDef(id);
   let y = 34;
   g += `<text x="170" y="${y}" class="title" text-anchor="middle">Parkinson’s disease</text>`;

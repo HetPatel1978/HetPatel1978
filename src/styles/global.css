@@ -512,8 +512,78 @@ button {
   fill: var(--muted);
 }
 
-.tp .math {
-  font: italic 400 17px var(--serif);
+.tp .eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font: italic 400 17px / 1.1 var(--serif);
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.tp .eq .rm,
+.tp .eq .bp {
+  font-style: normal;
+}
+
+.tp .eq .bf {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.tp .eq sup,
+.tp .eq sub {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+/* Superscript stacked over subscript, as in B^(i)_v,t. */
+.tp .eq .ss {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 0.04em;
+  font-size: 0.68em;
+  line-height: 1.05;
+  vertical-align: middle;
+}
+
+.tp .eq .fr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0.12em;
+  vertical-align: middle;
+}
+
+.tp .eq .fr > span:first-child {
+  padding: 0 0.12em 0.08em;
+  border-bottom: 1px solid currentColor;
+}
+
+.tp .eq .fr > span:last-child {
+  padding-top: 0.08em;
+}
+
+.tp .eq .bp {
+  font-size: 1.9em;
+  font-weight: 200;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.tp .eq .q {
+  display: inline-block;
+  width: 1em;
+}
+
+.tp .eq .lead {
+  margin-right: 1.25em;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .tp .cap {
@@ -597,7 +667,7 @@ button {
   font-size: 26px;
 }
 
-.tp-n .math {
+.tp-n .eq {
   font-size: 14px;
 }
 
