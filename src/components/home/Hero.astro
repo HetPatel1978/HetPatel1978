@@ -65,26 +65,30 @@ const stream = items.map((t, i) => {
       <span data-t={f.t} class:list={['f', { phone: f.phone }]} style={f.style}></span>
     ))}
   </div>
-  <!-- Two asides, decorative (the name is in the header and the page title): a handwritten
-       note whose arrow points up at the name in the header, and a "Hi" bubble. -->
-  <div class="note in" style="--n:3" aria-hidden="true">
-    <svg class="arrow" viewBox="0 0 60 56" fill="none">
-      <path d="M52 50C40 46 22 40 14 24C10 16 9 10 10 4" />
-      <path d="M3 11L10 3L17 10" />
-    </svg>
-    <span>
-      Het A Patel,
-      <br />
-      if we're being formal
-    </span>
+  <!-- The headline with two decorative asides pinned to it (the name is in the header and the
+       page title): a handwritten note above its left end, whose arrow points up toward the cap
+       logo, and a blue "Hi" bubble at its top-right corner. The wrapper is as wide as the
+       headline, so both stay beside the text at every screen size. -->
+  <div class="head">
+    <h1 id="hero-title" class="headline in" style="--n:0">
+      <span class="l1">I design AI systems,</span>{' '}
+      <span class="l2">from research to production.</span>
+    </h1>
+    <div class="note in" style="--n:3" aria-hidden="true">
+      <svg class="arrow" viewBox="0 0 60 56" fill="none">
+        <path d="M52 50C40 46 22 40 14 24C10 16 9 10 10 4" />
+        <path d="M3 11L10 3L17 10" />
+      </svg>
+      <span>
+        Het A Patel,
+        <br />
+        if we're being formal
+      </span>
+    </div>
+    <p class="hi in" style="--n:3" aria-hidden="true">
+      Hi, I'm Het
+    </p>
   </div>
-  <p class="hi in" style="--n:3" aria-hidden="true">
-    Hi, I'm Het
-  </p>
-  <h1 id="hero-title" class="headline in" style="--n:0">
-    <span class="l1">I design AI systems,</span>{' '}
-    <span class="l2">from research to production.</span>
-  </h1>
   <p class="sub in" style="--n:1">
     {site.heroSub}
   </p>
@@ -196,60 +200,62 @@ const stream = items.map((t, i) => {
     }
   }
 
+  .head {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
   .note {
     position: absolute;
-    top: var(--space-6);
-    /* The arrow tip lands under the centre of the cap logo in the header. */
-    left: calc(var(--gutter) + 1.4rem);
+    bottom: calc(100% + var(--space-2));
+    left: -0.5rem;
     display: flex;
     align-items: flex-start;
     gap: var(--space-1);
     font: 600 1.6rem / 1.05 var(--hand);
     color: var(--accent);
+    text-align: left;
+    white-space: nowrap;
     rotate: -4deg;
   }
   .note span {
     padding-top: 1.6rem;
   }
-  /* The arrow climbs to the name in the header, just above the hero. */
+  /* The arrow points up and to the left, toward the cap logo in the header. */
   .arrow {
     width: 3.25rem;
     height: auto;
-    margin-top: -2.4rem;
+    margin-top: -0.6rem;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  /* Sits on the headline's top-right corner, in the space beside the shorter first line. */
   .hi {
     position: absolute;
-    top: calc(var(--space-7) + var(--space-2));
-    right: var(--gutter);
+    bottom: calc(100% - 0.75rem);
+    right: -1rem;
     margin: 0;
     padding: var(--space-2) var(--space-4);
     border: 1.5px solid var(--fg);
     border-radius: 999px 999px 999px 4px;
-    background: var(--bg);
+    background: var(--accent);
     box-shadow: 0 3px 0 var(--fg);
     font-weight: 700;
     font-size: var(--text-base);
-    color: var(--fg);
+    color: var(--on-accent);
+    white-space: nowrap;
     rotate: 5deg;
   }
-  /* Short laptop screens: less room above the headline, so the note sits higher and smaller. */
+  /* Short laptop screens: less room above the headline, so the note is a little smaller. */
   @media (min-width: 761px) and (max-height: 760px) {
     .note {
-      top: var(--space-3);
       font-size: 1.35rem;
     }
     .note span {
       padding-top: 1.2rem;
-    }
-    .arrow {
-      margin-top: -1.5rem;
-    }
-    .hi {
-      top: var(--space-5);
     }
   }
   @media (min-width: 761px) and (max-height: 680px) {
@@ -258,12 +264,12 @@ const stream = items.map((t, i) => {
     }
   }
   @media (max-width: 760px) {
-    /* Phones: no room for the note beside the name; the bubble sits small, top right. */
+    /* Phones: no room for the note; the bubble is smaller. */
     .note {
       display: none;
     }
     .hi {
-      top: var(--space-3);
+      right: -0.25rem;
       padding: var(--space-1) var(--space-3);
       font-size: var(--text-sm);
     }
