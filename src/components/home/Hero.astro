@@ -1,49 +1,68 @@
 ---
 // Home hero: a centered two-line headline (dark, then soft gray) in Bricolage Grotesque, one
 // subline in the body font, and the two actions. It fills most of the first screen.
-// The one entrance animation is CSS only (the blocks rise and fade in, staggered) and is
+// The entrance animation is CSS only (the blocks rise and fade in, staggered) and is
 // switched off under prefers-reduced-motion; without JS everything is simply visible.
 import { site } from '../../data/site';
 
-// Background texture: core ML formulas drifting faintly in the empty bands above and below the
-// text. Decorative only (aria-hidden, no pointer events); still under reduced motion.
-// The text is CSS generated content (data-t), so it never enters the page text or the
-// accessibility tree. x, y are percentages of the hero; m is where the few shown on phones sit (below the buttons).
-// Each anchors on its left edge, centre or right edge depending on how close it is to a side.
-type Formula = { t: string; x: number; y: number; m?: [number, number] };
-const anchor = (x: number) => (x < 10 ? '0%' : x > 85 ? '-100%' : '-50%');
-// Edge formulas drift inward (a moves right, b moves left) so they are never clipped.
-const path = (x: number, i: number) => (x < 10 ? 'a' : x > 85 ? 'b' : 'abc'[i % 3]);
-const formulas: Formula[] = [
-  { t: 'softmax(zᵢ) = eᶻⁱ / Σⱼ eᶻʲ', x: 4, y: 6, m: [2, 89] },
-  { t: 'Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V', x: 34, y: 3 },
-  { t: 'θ ← θ − η∇θL', x: 78, y: 8, m: [98, 89] },
-  { t: 'σ(x) = 1 / (1 + e⁻ˣ)', x: 58, y: 14 },
-  { t: 'ReLU(x) = max(0, x)', x: 16, y: 17 },
-  { t: 'ŷ = Wx + b', x: 90, y: 20 },
-  { t: 'L = −Σ y log ŷ', x: 6, y: 84, m: [2, 96] },
-  { t: '∂L/∂w', x: 26, y: 93 },
-  { t: 'KL(p ‖ q) = Σ p log(p/q)', x: 40, y: 86 },
-  { t: 'p(y | x)', x: 62, y: 95, m: [98, 96] },
-  { t: 'MSE = 1/n Σ (y − ŷ)²', x: 72, y: 83 },
-  { t: 'x̂ = (x − μ) / σ', x: 88, y: 92 },
-  { t: 'λ‖w‖²', x: 96, y: 52 },
-  { t: 'argmax', x: 1, y: 48 },
+// Background texture: ML formulas and developer commands stream out from the center of the
+// hero. Each starts at the center, invisible, drifts outward along its own angle, fades in on
+// the way and fades out before the edge, then starts again. They are faint near the center
+// (behind the headline) and brightest toward the edges. Decorative only: the text is CSS
+// generated content (data-t), aria-hidden, no pointer events; hidden under reduced motion.
+const items = [
+  'softmax(zᵢ) = eᶻⁱ / Σⱼ eᶻʲ',
+  'pip install torch',
+  'Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V',
+  'npm run build',
+  'θ ← θ − η∇θL',
+  'import torch',
+  'σ(x) = 1 / (1 + e⁻ˣ)',
+  'python train.py',
+  'ReLU(x) = max(0, x)',
+  'import numpy as np',
+  'ŷ = Wx + b',
+  'git push origin main',
+  'L = −Σ y log ŷ',
+  'model.fit(X, y)',
+  '∂L/∂w',
+  'docker build .',
+  'KL(p ‖ q) = Σ p log(p/q)',
+  'nvidia-smi',
+  'p(y | x)',
+  'from transformers import AutoModel',
+  'MSE = 1/n Σ (y − ŷ)²',
+  'uv run main.py',
+  'x̂ = (x − μ) / σ',
+  'torch.cuda.is_available()',
 ];
+const n = items.length;
+const stream = items.map((t, i) => {
+  // Alternate up and down; within each, spread the angle across a 110° fan (35°–145°) with a
+  // fixed jitter, so items leave the center in every upward and downward direction.
+  const up = i % 2 === 0;
+  const k = Math.floor(i / 2) / Math.ceil(n / 2);
+  const deg = 35 + ((k * 110 + ((i * 37) % 13)) % 110);
+  const rad = (deg * Math.PI) / 180;
+  const dur = 4.5 + ((i * 7) % 4) * 0.8; // 4.5–6.9s
+  return {
+    t,
+    style: [
+      `--ax:${Math.cos(rad).toFixed(3)}`,
+      `--ay:${((up ? -1 : 1) * Math.sin(rad)).toFixed(3)}`,
+      `--d:${dur.toFixed(1)}s`,
+      `--o:${(-((i * 0.618) % 1) * dur).toFixed(2)}s`,
+    ].join(';'),
+    // Phones show the shorter half, so they fit the narrow screen.
+    phone: t.length <= 16,
+  };
+});
 ---
 
 <section class="wrap hero" aria-labelledby="hero-title">
   <div class="formulas" aria-hidden="true">
-    {formulas.map((f, i) => (
-      <span
-        data-t={f.t}
-        class:list={['f', { m: f.m }]}
-        style={[
-          `--x:${f.x}%;--y:${f.y}%;--a:${anchor(f.x)}`,
-          f.m ? `--mx:${f.m[0]}%;--my:${f.m[1]}%;--ma:${anchor(f.m[0])}` : '',
-          `--d:${7 + (i % 5) * 1.5}s;--o:${-(i * 1.7).toFixed(1)}s;--p:float-${path(f.x, i)}`,
-        ].join(';')}
-      ></span>
+    {stream.map((f) => (
+      <span data-t={f.t} class:list={['f', { phone: f.phone }]} style={f.style}></span>
     ))}
   </div>
   <h1 id="hero-title" class="headline in" style="--n:0">
@@ -75,6 +94,9 @@ const formulas: Formula[] = [
     padding-block: var(--space-7) var(--space-8);
     text-align: center;
   }
+  /* The stream layer. Its mask hides the band where the text sits (measured: the text spans
+     ~6–94% of the width but only the middle of the height) and softens the outer edges, so an
+     item seems to emerge from behind the text and fades out before any edge. */
   .formulas {
     position: absolute;
     inset: 0;
@@ -82,105 +104,79 @@ const formulas: Formula[] = [
     overflow: hidden;
     pointer-events: none;
     user-select: none;
+    container-type: size;
+    --band: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 5%,
+      #000 19%,
+      transparent 25%,
+      transparent 75%,
+      #000 81%,
+      #000 95%,
+      transparent 100%
+    );
+    --sides: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+    mask-image: var(--band), var(--sides);
+    mask-composite: intersect;
   }
   .f {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    translate: var(--a) 0;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
     font: 400 var(--text-sm) / 1 var(--mono);
     white-space: nowrap;
     color: var(--fg-soft);
-    opacity: 0.7;
-    animation: var(--p) var(--d) ease-in-out var(--o) infinite;
+    opacity: 0;
+    animation: outward var(--d) linear var(--o) infinite;
     will-change: transform, opacity;
   }
   /* Generated content: purely decorative, so it is not part of the page's text. */
   .f::before {
     content: attr(data-t);
   }
-  /* Three slow, looping paths (up to ~40px across, ~24px up and down, 7–13s per loop) with a gentle fade,
-     so the formulas wander like they are floating in the page. Transform and opacity only. */
-  @keyframes float-a {
-    0%,
-    100% {
-      transform: translate(0, 0);
-      opacity: 0.7;
+  /* Center to beyond the edge of the open band; transform and opacity only. */
+  @keyframes outward {
+    0% {
+      transform: translate(0, 0) scale(0.85);
+      opacity: 0;
     }
-    25% {
-      transform: translate(22px, -16px);
-      opacity: 0.45;
-    }
-    50% {
-      transform: translate(38px, 6px);
+    45% {
       opacity: 0.85;
     }
-    75% {
-      transform: translate(14px, 22px);
-      opacity: 0.5;
-    }
-  }
-  @keyframes float-b {
-    0%,
-    100% {
-      transform: translate(0, 0);
-      opacity: 0.6;
-    }
-    30% {
-      transform: translate(-26px, 18px);
+    80% {
       opacity: 0.85;
     }
-    60% {
-      transform: translate(-40px, -10px);
-      opacity: 0.45;
-    }
-    85% {
-      transform: translate(-12px, -22px);
-      opacity: 0.75;
-    }
-  }
-  @keyframes float-c {
-    0%,
     100% {
-      transform: translate(0, 0);
-      opacity: 0.75;
-    }
-    33% {
-      transform: translate(18px, 24px);
-      opacity: 0.45;
-    }
-    66% {
-      transform: translate(-24px, 12px);
-      opacity: 0.75;
-    }
-  }
-  /* Phones: a smaller loop, since the formulas sit close to the screen edges. */
-  @keyframes float-m {
-    0%,
-    100% {
-      transform: translate(0, 0);
-      opacity: 0.7;
-    }
-    50% {
-      transform: translate(0, -10px);
-      opacity: 0.45;
+      transform: translate(calc(var(--ax) * 44cqw), calc(var(--ay) * 58cqh)) scale(1.05);
+      opacity: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .f {
-      animation: none;
+    .formulas {
+      display: none;
     }
   }
   @media (max-width: 760px) {
-    .f:not(.m) {
+    .formulas {
+      --band: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 3%,
+        #000 12%,
+        transparent 16%,
+        transparent 82%,
+        #000 86%,
+        #000 97%,
+        transparent 100%
+      );
+    }
+    .f:not(.phone) {
       display: none;
     }
     .f {
-      left: var(--mx);
-      top: var(--my);
-      translate: var(--ma) 0;
       font-size: var(--text-xs);
-      animation-name: float-m;
     }
   }
 
