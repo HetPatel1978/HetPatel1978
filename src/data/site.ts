@@ -6,7 +6,8 @@ export const site = {
   role: 'AI/ML Engineer',
   focus: 'agents, LLM systems, computer vision',
   availability: 'Open to full-time AI/ML Engineer roles from January 2027',
-  lede: "M.S. in Artificial Intelligence at Penn State (Dec 2026). I build AI systems people can trust in high-stakes settings: explainable anti-money-laundering investigations, single-camera 3D motion analysis for Parkinson's disease, and multi-agent tools, end to end from model to API to interface.",
+  intro:
+    'AI/ML engineer finishing my M.S. at Penn State. I build agents, LLM systems and computer vision for high-stakes work.',
   url: 'https://hetapatel.com',
   email: 'hetp2030@gmail.com',
   resume: '/resume.pdf',

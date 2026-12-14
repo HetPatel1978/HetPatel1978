@@ -139,6 +139,153 @@ ${label(6, 36, 182, 'PAST RUNS')}
 <text x="170" y="356" text-anchor="middle" class="acc big st" style="--i:7">≈7.8× faster</text>`,
 );
 
+// ── Research page: one diagram per paper, drawn from the paper's own method section and
+// redrawn in the site style (no figures copied). Wide layouts are 860 units, narrow 260. ──
+const wide = (h: number, body: string) =>
+  `<svg class="dg dg-w dg-r" viewBox="0 0 860 ${h}" aria-hidden="true">${body}</svg>`;
+
+interface Step {
+  label: string;
+  text: string;
+  cls?: string;
+}
+
+// Narrow stack: caps label, a full-width box, an arrow down to the next step.
+const stack = (id: string, steps: Step[], foot: string[] = []) => {
+  const pitch = 80;
+  let body = marker(id);
+  steps.forEach((st, i) => {
+    const y = 18 + i * pitch;
+    body += label(i, 10, y, st.label) + box(i, 10, y + 8, 240, 42, [st.text], st.cls);
+    if (i < steps.length - 1) body += arrow(i + 1, `M130 ${y + 50}V${y + pitch + 6}`, id);
+  });
+  const end = 18 + (steps.length - 1) * pitch + 50;
+  foot.forEach((t, k) => {
+    body += label(steps.length, 130, end + 30 + k * 18, t, 'middle');
+  });
+  return narrow(end + (foot.length ? 30 + foot.length * 18 : 12), body);
+};
+
+// A row of equal boxes left to right, with a caps label above each.
+const row = (id: string, y: number, x0: number, w: number, gap: number, steps: Step[]) =>
+  steps
+    .map((st, i) => {
+      const x = x0 + i * (w + gap);
+      const lines = st.text.split('|');
+      return (
+        label(i, x, y - 10, st.label) +
+        box(i, x, y, w, 60, lines, st.cls) +
+        (i < steps.length - 1 ? arrow(i + 1, `M${x + w} ${y + 30}H${x + w + gap - 2}`, id) : '')
+      );
+    })
+    .join('');
+
+const isroSteps: Step[] = [
+  { label: 'INPUT', text: 'Newspaper sections|scanned notebooks' },
+  { label: 'SEGMENT', text: 'Section|segmentation' },
+  { label: 'READ', text: 'Transformer|OCR' },
+  { label: 'EXTRACT', text: 'Transformer NLP|extraction', cls: 'ac' },
+  { label: 'OUTPUT', text: 'Key|information', cls: 'ao' },
+];
+const isro = wide(
+  196,
+  `${marker('dg-r1')}
+<g class="st" style="--i:0"><rect x="6" y="14" width="848" height="172" rx="12" class="dash"/></g>
+${label(0, 24, 42, 'ON-PREMISE NETWORK · NO DOCUMENT LEAVES IT')}
+${row(
+  'dg-r1',
+  86,
+  24,
+  150,
+  18,
+  isroSteps.map((st, i) => (i === 0 ? { ...st, text: 'Newspapers,|notebooks' } : st)),
+)}`,
+);
+const isroNarrow = stack(
+  'dg-rn1',
+  isroSteps
+    .map((st) => ({ ...st, text: st.text.replace('|', ' ') }))
+    .map((st, i) => (i === 0 ? { ...st, text: 'Newspapers, notebooks' } : st)),
+  ['ON-PREMISE NETWORK', 'NO DOCUMENT LEAVES IT'],
+);
+
+const retrievalSteps: Step[] = [
+  { label: 'QUERY', text: 'Query|image' },
+  { label: 'PREPROCESS', text: 'Split RGB|channels' },
+  { label: 'FEATURES', text: 'ResNet-50|features' },
+  { label: 'REDUCE', text: 'PCA / LDA|reduction' },
+  { label: 'CLASSIFY', text: 'SVM (RBF)|predicts label', cls: 'ac' },
+  { label: 'RETRIEVE', text: 'Top 5 nearest|images', cls: 'ao' },
+];
+const thumbs = (x: number, y: number, size: number, gap: number) =>
+  `<g class="st" style="--i:6">${Array.from(
+    { length: 5 },
+    (_, i) =>
+      `<rect x="${x + i * (size + gap)}" y="${y}" width="${size}" height="${size}" rx="3" class="ao"/>`,
+  ).join('')}</g>`;
+const retrieval = wide(
+  176,
+  `${marker('dg-r2')}
+${row('dg-r2', 34, 4, 126, 20, retrievalSteps)}
+${thumbs(746, 108, 14, 5)}
+${label(7, 430, 162, 'TRAINED AND TESTED ON CIFAR-10', 'middle')}`,
+);
+const retrievalNarrow = stack(
+  'dg-rn2',
+  retrievalSteps.map((st) => ({ ...st, text: st.text.replace('|', ' ') })),
+  ['TRAINED AND TESTED ON CIFAR-10'],
+);
+
+const dnaWrite: Step[] = [
+  { label: 'DATA', text: 'Binary|data' },
+  { label: 'ENCODE', text: 'Transformer encoding|bits → A, C, G, T' },
+  { label: 'STORE', text: 'DNA synthesis|and storage' },
+  { label: 'NOISE', text: 'Substitutions, insertions,|deletions', cls: 'dash' },
+];
+const dnaRead: Step[] = [
+  { label: 'RETRIEVE', text: 'Recovered|data', cls: 'ao' },
+  { label: 'INDEX', text: 'k-mer vector index|(FAISS)' },
+  { label: 'CORRECT', text: 'Neural error|correction', cls: 'ac' },
+  { label: 'READ', text: 'Sequencing|(noisy reads)' },
+];
+const dna = wide(
+  236,
+  `${marker('dg-r3')}
+${row('dg-r3', 34, 4, 196, 22, dnaWrite)}
+${arrow(5, 'M758 94V150', 'dg-r3')}
+${dnaRead
+  .map((st, i) => {
+    const x = 4 + i * 218;
+    return label(8 - i, x, 146, st.label) + box(8 - i, x, 156, 196, 60, st.text.split('|'), st.cls);
+  })
+  .join('')}
+${[0, 1, 2].map((i) => arrow(9 - i, `M${4 + (i + 1) * 218} 186H${4 + i * 218 + 198}`, 'dg-r3')).join('')}`,
+);
+const dnaNarrow = stack('dg-rn3', [
+  ...dnaWrite
+    .map((st) => ({ ...st, text: st.text.replace('|', ' ') }))
+    .map((st, i) =>
+      i === 1
+        ? { ...st, text: 'Transformer encoding' }
+        : i === 3
+          ? { ...st, text: 'Noise: sub., ins., del.' }
+          : st,
+    ),
+  ...[...dnaRead].reverse().map((st) => ({ ...st, text: st.text.replace('|', ' ') })),
+]);
+
+// Wider simple TULIP for the research card (same content as the home card's diagram).
+const tulipResearch = wide(
+  150,
+  `${marker('dg-r4')}
+${row('dg-r4', 34, 64, 220, 46, [
+  { label: 'INPUT', text: 'Single-camera|video' },
+  { label: 'MODEL', text: '3D motion|analysis', cls: 'ac' },
+  { label: 'OUTPUT', text: 'Motor|assessment', cls: 'ao' },
+])}
+${label(3, 430, 132, "PARKINSON'S DISEASE · PAPER IN PREPARATION", 'middle')}`,
+);
+
 export interface Diagram {
   svg: string;
   /** Text alternative for the whole figure. */
@@ -154,13 +301,25 @@ export const diagrams: Record<string, Diagram> = {
     svg: tulip + tulipNarrow,
     alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
   },
-  // Research page: the same simple, approved TULIP diagram (no method details or results).
+  // Research page: the same simple TULIP diagram, laid out for the full card width.
   'monocular-3d-parkinsons': {
-    svg: tulip + tulipNarrow,
+    svg: tulipResearch + tulipNarrow,
     alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
   },
   tokenforge: {
     svg: tokenforge + tokenforgeNarrow,
     alt: 'Loop: six agents rewrite a small language model kernel, a benchmark scores each rewrite, and results go to MongoDB Atlas vector memory that the agents consult on later runs.',
+  },
+  'isro-ocr-nlp': {
+    svg: isro + isroNarrow,
+    alt: 'Pipeline, all inside the on-premise network: newspaper sections and scanned notebooks are segmented, read with transformer OCR, and transformer NLP extracts the key information.',
+  },
+  'image-retrieval-cnn': {
+    svg: retrieval + retrievalNarrow,
+    alt: 'Pipeline: a query image is split into RGB channels, ResNet-50 extracts features, PCA or LDA reduces them, an SVM with an RBF kernel predicts the label, and the five nearest images are returned. Trained and tested on CIFAR-10.',
+  },
+  'dna-data-storage': {
+    svg: dna + dnaNarrow,
+    alt: 'Write path: binary data is transformer-encoded into A, C, G, T, synthesized and stored as DNA, where substitutions, insertions and deletions occur. Read path: sequencing gives noisy reads, a neural model corrects errors, and a k-mer vector index (FAISS) retrieves the recovered data.',
   },
 };

@@ -20,6 +20,30 @@ test('research lists 4 entries, highlights Het, and shows no TULIP results', asy
   ).toHaveAttribute('href', 'https://doi.org/10.22214/ijraset.2025.73089');
 });
 
+test('every paper has a full-width diagram and one line of metadata in the body font', async ({
+  page,
+}) => {
+  await page.goto('/research');
+  const cards = page.locator('article.pub');
+  await expect(cards.locator('figure.dg-well[role="img"]')).toHaveCount(4);
+  for (const card of await cards.all()) {
+    const fit = await card.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return Math.abs(el.querySelector('figure.dg-well')!.getBoundingClientRect().width - inner);
+    });
+    expect(fit).toBeLessThan(2);
+    const meta = card.locator('.meta');
+    expect(await meta.evaluate((el) => getComputedStyle(el).fontFamily)).not.toMatch(/mono/i);
+    const text = (await meta.textContent())!.replace(/\s+/g, ' ').trim();
+    expect(text.split(' · ')).toHaveLength(3);
+    expect(text).not.toMatch(/Manuscript|internal technical report/);
+  }
+  await expect(cards.filter({ hasText: "Parkinson's" }).locator('.meta')).toHaveText(
+    'In preparation · IEEE Journal of Biomedical and Health Informatics · 2026',
+  );
+});
+
 test('experience lists 4 roles with current role first, plus education and honors', async ({
   page,
 }) => {

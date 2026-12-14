@@ -1,7 +1,7 @@
 ---
 title: Transformer-Based OCR and NLP for Secure On-Premise Information Extraction from Newspapers and Scanned Notebooks
 authors: [H. Patel]
-venue: ISRO internal technical report
+venue: Indian Space Research Organisation (ISRO)
 status: internal
 year: 2025
 ---

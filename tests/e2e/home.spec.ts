@@ -15,6 +15,34 @@ test('hero shows name, role, availability and résumé link as plain text', asyn
   );
 });
 
+test('hero is stacked: name, role, statement, intro, status, buttons; the highlight is flat', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const hero = page.locator('.hero');
+  await expect(hero.locator('.intro')).toHaveText(
+    'AI/ML engineer finishing my M.S. at Penn State. I build agents, LLM systems and computer vision for high-stakes work.',
+  );
+  await expect(page.locator('.hero .pill')).toHaveCount(0);
+  const hl = await hero.locator('.hl').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { shadow: s.boxShadow, border: s.borderTopStyle };
+  });
+  expect(hl).toEqual({ shadow: 'none', border: 'none' });
+  // Everything below the headline is one left-aligned column.
+  const lefts = await hero
+    .locator('h1, .role, .statement, .intro, .status-line, .ctas')
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(new Set(lefts).size).toBe(1);
+});
+
+test('the page ends after Latest writing (no "More." section)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'More.' })).toHaveCount(0);
+  const last = await page.locator('main > section').last().getAttribute('aria-labelledby');
+  expect(last).toBe('writing');
+});
+
 test('exactly 3 featured projects, in rank order, each with a described diagram', async ({
   page,
 }) => {

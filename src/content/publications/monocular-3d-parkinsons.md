@@ -2,7 +2,7 @@
 # Preliminary results are intentionally omitted until publication (Het, 2026-12-13).
 title: "Monocular 3D Motion Representation for Parkinson's Disease Motor Analysis"
 authors: [T. M. Le, R. Morais, H. Patel, J. Seemiller, C. Wang, Y. Badr]
-venue: Manuscript in preparation for IEEE Journal of Biomedical and Health Informatics
+venue: IEEE Journal of Biomedical and Health Informatics
 status: in-preparation
 year: 2026
 ---

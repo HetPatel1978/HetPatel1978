@@ -31,6 +31,9 @@
   --soft: #64646b;
   --accent: #2343d1;
   --on-accent: #ffffff;
+  /* Soft accent: flat highlight behind the hero phrase. */
+  --accent-soft: #dfe5ff;
+  --on-accent-soft: #1a2fa0;
   --ok: #18703c;
   --ok-bg: #e3f4e8;
   --hot: #b03a0a;
@@ -90,6 +93,8 @@
     --soft: #8f8f98;
     --accent: #93a6ff;
     --on-accent: #0c0c0e;
+    --accent-soft: #232c5e;
+    --on-accent-soft: #c8d2ff;
     --ok: #63d695;
     --ok-bg: #163021;
     --hot: #fb9b5c;
@@ -111,6 +116,8 @@
   --soft: #8f8f98;
   --accent: #93a6ff;
   --on-accent: #0c0c0e;
+  --accent-soft: #232c5e;
+  --on-accent-soft: #c8d2ff;
   --ok: #63d695;
   --ok-bg: #163021;
   --hot: #fb9b5c;
@@ -480,9 +487,14 @@ button {
   stroke-dashoffset: 0;
 }
 
+/* Research diagrams are wider, so their caps labels are drawn a little larger. */
+.dg-r .cap {
+  font-size: 11px;
+}
+
 @media (max-width: 760px) {
   .dg-well {
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-4);
   }
 }
 
