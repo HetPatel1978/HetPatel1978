@@ -12,6 +12,8 @@ import { site } from '../../data/site';
 // Each anchors on its left edge, centre or right edge depending on how close it is to a side.
 type Formula = { t: string; x: number; y: number; m?: [number, number] };
 const anchor = (x: number) => (x < 10 ? '0%' : x > 85 ? '-100%' : '-50%');
+// Edge formulas drift inward (a moves right, b moves left) so they are never clipped.
+const path = (x: number, i: number) => (x < 10 ? 'a' : x > 85 ? 'b' : 'abc'[i % 3]);
 const formulas: Formula[] = [
   { t: 'softmax(zᵢ) = eᶻⁱ / Σⱼ eᶻʲ', x: 4, y: 6, m: [2, 89] },
   { t: 'Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V', x: 34, y: 3 },
@@ -39,7 +41,7 @@ const formulas: Formula[] = [
         style={[
           `--x:${f.x}%;--y:${f.y}%;--a:${anchor(f.x)}`,
           f.m ? `--mx:${f.m[0]}%;--my:${f.m[1]}%;--ma:${anchor(f.m[0])}` : '',
-          `--d:${9 + (i % 5) * 1.7}s;--o:${-(i * 1.3).toFixed(1)}s`,
+          `--d:${13 + (i % 5) * 2.7}s;--o:${-(i * 2.9).toFixed(1)}s;--p:float-${path(f.x, i)}`,
         ].join(';')}
       ></span>
     ))}
@@ -90,18 +92,78 @@ const formulas: Formula[] = [
     white-space: nowrap;
     color: var(--fg-soft);
     opacity: 0.45;
-    animation: drift var(--d) ease-in-out var(--o) infinite alternate;
+    animation: var(--p) var(--d) ease-in-out var(--o) infinite;
+    will-change: transform, opacity;
   }
   /* Generated content: purely decorative, so it is not part of the page's text. */
   .f::before {
     content: attr(data-t);
   }
-  @keyframes drift {
-    from {
-      transform: translateY(-6px);
+  /* Three slow, looping paths (up to ~40px across, ~24px up and down) with a gentle fade,
+     so the formulas wander like they are floating in the page. Transform and opacity only. */
+  @keyframes float-a {
+    0%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0.45;
     }
-    to {
-      transform: translateY(6px);
+    25% {
+      transform: translate(22px, -16px);
+      opacity: 0.25;
+    }
+    50% {
+      transform: translate(38px, 6px);
+      opacity: 0.55;
+    }
+    75% {
+      transform: translate(14px, 22px);
+      opacity: 0.3;
+    }
+  }
+  @keyframes float-b {
+    0%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0.35;
+    }
+    30% {
+      transform: translate(-26px, 18px);
+      opacity: 0.55;
+    }
+    60% {
+      transform: translate(-40px, -10px);
+      opacity: 0.25;
+    }
+    85% {
+      transform: translate(-12px, -22px);
+      opacity: 0.5;
+    }
+  }
+  @keyframes float-c {
+    0%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0.5;
+    }
+    33% {
+      transform: translate(18px, 24px);
+      opacity: 0.25;
+    }
+    66% {
+      transform: translate(-24px, 12px);
+      opacity: 0.5;
+    }
+  }
+  /* Phones: a smaller loop, since the formulas sit close to the screen edges. */
+  @keyframes float-m {
+    0%,
+    100% {
+      transform: translate(0, 0);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translate(0, -10px);
+      opacity: 0.25;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -118,6 +180,7 @@ const formulas: Formula[] = [
       top: var(--my);
       translate: var(--ma) 0;
       font-size: var(--text-xs);
+      animation-name: float-m;
     }
   }
 
