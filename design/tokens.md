@@ -1,31 +1,103 @@
-# Design tokens: Mockup A ("Terminal session"), chosen 2026-12-13
+# Design tokens: "Calm demos" (home mockup 7), approved 2026-12-14
 
-Source of truth for `src/styles/global.css` in T3.
+Source of truth for `src/styles/global.css`. Replaces Mockup A ("Terminal session").
+Reference mockup: `design/redesign/home-7-calm.html`.
+
+Direction: a calm white page, soft grey cards with no borders, big tight grotesk headings,
+a serif name, and small "sticker" pills (dark outline plus a hard 2px bottom shadow) for
+navigation and buttons. Visuals come from live-looking demos and SVG diagrams, not photos.
 
 ## Color
 
-| Token | Dark (default) | Light | Use |
-|---|---|---|---|
-| `--bg` | `#0f1115` | `#f7f6f2` | Page background |
-| `--surface` | `#161a20` | `#ffffff` | Cards, menus |
-| `--border` | `#2a303a` | `#d9d6cc` | Borders, dividers (decorative only) |
-| `--fg` | `#e6e6e3` | `#1a1a1a` | Body text, headings |
-| `--muted` | `#a3a9b3` | `#55595f` | Metadata, dates, tags |
-| `--accent` | `#ffb454` | `#8a5300` | Links, role line, primary button fill |
-| `--ok` | `#7fd88f` | `#1f7a35` | Results, availability dot, prompt `$` |
+Light is the default. Dark comes from `prefers-color-scheme: dark` with no JS, and the
+optional JS toggle sets `[data-theme]` to override either way.
 
-Every text token is ≥ 4.5:1 on both `--bg` and `--surface` in its theme. Button text (`--bg` on `--accent`): 10.7:1 dark, 5.9:1 light.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#ffffff` | `#0e0e10` | Page background |
+| `--surface` | `#f3f3f1` | `#17171a` | Cards, demo stages, menus |
+| `--inset` | `#ffffff` | `#0e0e10` | Wells inside a card (diagrams, tags) |
+| `--line` | `#e6e5e0` | `#26262b` | Dividers (decorative) |
+| `--line-strong` | `#c4c2bb` | `#3a3a42` | Diagram strokes, dashed outlines |
+| `--fg` | `#111113` | `#f2f2f3` | Text, sticker outlines |
+| `--muted` | `#5c5c63` | `#a0a0a8` | Secondary text, metadata |
+| `--soft` | `#64646b` | `#8f8f98` | Muted second clause in headings, labels |
+| `--accent` | `#2343d1` | `#93a6ff` | Links on hover, statement pill, diagram focus |
+| `--on-accent` | `#ffffff` | `#0c0c0e` | Text on accent |
+| `--ok` / `--ok-bg` | `#18703c` / `#e3f4e8` | `#63d695` / `#163021` | Results, "above bar", availability dot |
+| `--hot` / `--hot-bg` | `#b03a0a` / `#fdece3` | `#fb9b5c` / `#3a2014` | "In progress" badge, "below bar" |
+
+Contrast (computed, WCAG 2.x), on `--bg` / `--surface`:
+
+| Text token | Light | Dark |
+|---|---|---|
+| `--fg` | 18.9 / 17.0 | 17.2 / 16.0 |
+| `--muted` | 6.6 / 6.0 | 7.4 / 6.9 |
+| `--soft` | 5.9 / 5.3 | 6.0 / 5.6 |
+| `--accent` | 7.5 / 6.8 | 8.4 / 7.8 |
+| `--ok` | 6.1 / 5.5 | 10.6 / 9.9 |
+| `--hot` | 6.1 / 5.5 | 9.1 / 8.5 |
+
+Pairs: `--on-accent` on `--accent` 7.5 light, 8.5 dark. `--ok` on `--ok-bg` 5.4 / 7.8.
+`--hot` on `--hot-bg` 5.3 / 7.1. Status is never shown by color alone: every badge has text.
 
 ## Type
 
-- Mono (headings, nav, UI, tags, metadata): JetBrains Mono, self-hosted subset woff2, with `ui-monospace` fallback.
-- Body: system UI sans, 1rem / 1.6. Lede 1.075rem.
-- h1: `clamp(2.4rem, 8vw, 4.75rem)` / 1.05, weight 700, tracking -0.03em.
-- h2: 1.25rem mono 600, prefixed by a decorative `$ ` (aria-hidden).
+Self-hosted woff2 (latin subset, OFL, licenses in `public/fonts/`), `font-display: optional`
+so a late font never shifts the layout. Geist and Instrument Serif are preloaded.
 
-## Layout and motion
+- Sans (UI, body, headings): Geist variable, 29 KB.
+- Serif (the name, post titles): Instrument Serif 400, 21 KB.
+- Mono (labels, metadata, demo chrome): Geist Mono variable, 23 KB.
 
-- Container max 72rem, side padding 1.25rem. Single column below about 600px.
-- Hero: a short decorative `$ whoami` prompt (aria-hidden). The name (`<h1>`) and role are plain text in the HTML, readable immediately with no JS and no typing effect.
-- Cursor blink is the only animation. Under `prefers-reduced-motion: reduce`, a global rule sets every animation and transition to none, and the cursor shows solid.
-- Verified at 375px in both themes with no horizontal overflow (`screenshots/`).
+Scale (rem; 1rem = 16px). Nothing on the page is smaller than 12px.
+
+| Token | Size | Use |
+|---|---|---|
+| `--text-xs` | 0.75 | Mono labels, tags, metadata |
+| `--text-sm` | 0.875 | Nav, buttons, small print |
+| `--text-base` | 1 | Body (line-height 1.6) |
+| `--text-lg` | 1.125 | Lede, intros |
+| `--text-xl` | 1.25 | Card titles (h3) |
+| `--text-2xl` | 1.5 | Demo card titles, page section titles |
+| `--display-name` | clamp(2rem, 3.4vw, 3rem) | Serif name on home (h1) |
+| `--display-2` | clamp(2.25rem, 4vw, 4rem) | Section headings (h2), inner page h1 |
+| `--display-1` | clamp(2.5rem, 5.6vw, 6rem) | Home statement |
+
+Headings: Geist 700, line-height 1.02 to 1.25, tracking -0.04em for display sizes and
+-0.025em for titles. A heading's optional second clause uses `--soft`.
+
+## Space, layout, shape
+
+- Spacing scale (4/8 rhythm): `--space-1` 0.25rem, `-2` 0.5, `-3` 0.75, `-4` 1, `-5` 1.5,
+  `-6` 2, `-7` 3, `-8` 4, `-9` 6, `-10` 8.
+- Section rhythm: `--section` clamp(4rem, 9vw, 8rem) between sections; section heading to
+  content `--space-7` to `--space-8`.
+- Container: max 1480px, centered, gutter clamp(1.5rem, 5vw, 5rem). Reading text max 42rem.
+- Grids: two cards per row on desktop (one wide feature card first where it helps), one
+  column below 760px. Three post cards per row above 1100px.
+- Radius: `--r` 26px for cards, 18px for wells inside cards, 14px for demo windows,
+  999px for pills.
+- Shadows: none on cards at rest. Demo windows get one soft drop shadow. Hover lift uses
+  `--lift`. Stickers use `0 2px 0 var(--fg)`.
+- Touch targets ≥ 44×44px for links and buttons; small inline controls (citation chips,
+  v1/v2) extend their hit area to at least 24px with padding.
+
+## Motion
+
+Tokens: `--ease` cubic-bezier(.2, .8, .2, 1); `--dur-1` 150ms (color), `--dur-2` 250ms
+(hover, press), `--dur-3` 500ms (reveal).
+
+- Reveal: elements marked `.reveal` fade in and rise 16px once their top edge passes 90% of the viewport, staggered
+  80ms. Only when JS ran (`html.js`), so without JS everything is simply visible.
+- Demos play once when they scroll into view: the agent trace steps through (Replay button
+  after), the RAG card highlights each source, eval bars fill, the pose skeleton moves three
+  cycles and stops. Diagrams draw their arrows once.
+- Hover (pointer devices only): cards lift 4px with `--lift`; buttons and pills lift 2px
+  and their sticker shadow grows; press drops 1px.
+- `prefers-reduced-motion: reduce` turns off every animation and transition site-wide and
+  shows all revealed content and finished demo states immediately.
+
+## Budgets (unchanged from SPEC.md)
+
+Per page: HTML + CSS + JS + fonts ≤ 120 KB transferred (gzip), JS ≤ 5 KB. No JS framework.

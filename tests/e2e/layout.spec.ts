@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DARK_BG, LIGHT_BG, bodyBg, expectNoA11yViolations, isMobile } from './helpers';
 
-const NAV = ['home', 'about', 'experience', 'projects', 'research', 'writing', 'contact'];
+const NAV = ['Home', 'About', 'Experience', 'Projects', 'Research', 'Writing', 'Contact'];
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -26,11 +26,8 @@ test.describe('without JavaScript', () => {
     for (const label of NAV) {
       await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
     }
-    await expect(nav.getByRole('link', { name: 'resume.pdf' })).toHaveAttribute(
-      'href',
-      '/resume.pdf',
-    );
-    await expect(nav.getByRole('link', { name: 'home', exact: true })).toHaveAttribute(
+    await expect(nav.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', '/resume.pdf');
+    await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -43,17 +40,17 @@ test.describe('with JavaScript', () => {
     await page.goto('/');
     const toggle = page.locator('[data-theme-toggle]');
     await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveText('theme: auto');
+    await expect(toggle).toHaveText('Theme: auto');
 
     await toggle.click(); // → dark
     await toggle.click(); // → light
-    await expect(toggle).toHaveText('theme: light');
+    await expect(toggle).toHaveText('Theme: light');
     expect(await bodyBg(page)).toBe(LIGHT_BG);
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(await bodyBg(page)).toBe(LIGHT_BG);
-    await expect(toggle).toHaveText('theme: light');
+    await expect(toggle).toHaveText('Theme: light');
 
     await toggle.click(); // → auto: back to the OS setting
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);

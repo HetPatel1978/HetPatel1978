@@ -1,0 +1,273 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatRange } from '../../lib/dates';
+import { diagrams } from '../../lib/diagrams';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** The first featured project gets a wide card: diagram left, text right. */
+  wide?: boolean;
+}
+
+const { project, wide = false } = Astro.props;
+const { title, summary, status, result, context, stack, links, date, end } = project.data;
+const diagram = diagrams[project.id];
+---
+
+<article class:list={['project', 'card', 'card-lift', { wide }]}>
+  {diagram && (
+    <figure class="viz" role="img" aria-label={diagram.alt} data-enter>
+      <Fragment set:html={diagram.svg} />
+    </figure>
+  )}
+  <div class="p-body">
+    <div class="p-main">
+      <div class="p-head">
+        <h3>{title}</h3>
+        {status === 'in-progress' && <span class="badge">In progress</span>}
+      </div>
+      <p class="meta">
+        <time datetime={date}>{formatRange(date, end)}</time>
+        {context && <span> · {context}</span>}
+      </p>
+      <p class="summary">{summary}</p>
+      {result && <p class="result">{result}</p>}
+    </div>
+    <div class="p-foot">
+      <ul class="tags" aria-label="Tech stack">
+        {stack.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ul>
+      {links.map((l) => (
+        <a class="p-link" href={l.href}>
+          {l.label}
+          <span class="sr-only">: {title}</span> <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</article>
+
+<style>
+  .project {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3);
+  }
+  .viz {
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    padding: clamp(var(--space-5), 3vw, 2.75rem);
+    background: var(--inset);
+    border-radius: var(--r-well);
+  }
+  .p-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5) var(--space-4) var(--space-2);
+  }
+  .p-main {
+    flex: 1;
+  }
+  .p-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-2);
+  }
+  h3 {
+    font-size: var(--text-xl);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .badge {
+    flex: none;
+    padding: 0.05rem 0.55rem;
+    border: 1.5px solid var(--hot);
+    border-radius: 999px;
+    color: var(--hot);
+    font: 600 var(--text-xs) / 1.6 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  p {
+    margin: 0;
+  }
+  .meta {
+    margin-bottom: var(--space-3);
+    font: 500 var(--text-xs) / 1.6 var(--mono);
+    color: var(--muted);
+  }
+  .summary {
+    max-width: var(--measure);
+  }
+  .result {
+    display: inline-block;
+    margin-top: var(--space-3);
+    padding: 0.15rem var(--space-3);
+    border-radius: 8px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+  .p-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-5);
+  }
+  .p-foot .tags {
+    flex: 1;
+  }
+  .p-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  /* Wide feature card: diagram left, text right. */
+  .wide {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-2);
+  }
+  .wide .viz {
+    aspect-ratio: auto;
+    min-height: 24rem;
+  }
+  .wide .p-body {
+    padding: clamp(var(--space-5), 3vw, 2.75rem);
+  }
+  .wide h3 {
+    font-size: clamp(var(--text-2xl), 2vw, 2rem);
+  }
+  .wide :global(.dg) {
+    max-width: 36rem;
+  }
+
+  /* Diagram SVG */
+  .viz :global(.dg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .viz :global(text) {
+    font: 500 14px var(--sans);
+    fill: var(--fg);
+  }
+  .viz :global(.bx) {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+  }
+  .viz :global(.ac) {
+    fill: var(--accent);
+  }
+  .viz :global(.on) {
+    fill: var(--on-accent);
+  }
+  .viz :global(.ao) {
+    fill: var(--surface);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .viz :global(.dash) {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-dasharray: 4 4;
+  }
+  .viz :global(.ln) {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.25;
+  }
+  .viz :global(.mk) {
+    fill: var(--muted);
+  }
+  .viz :global(.orbit) {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-dasharray: 3 5;
+  }
+  .viz :global(.sm) {
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .viz :global(.acc) {
+    fill: var(--accent);
+  }
+  .viz :global(.big) {
+    font: 700 16px var(--sans);
+  }
+  .viz :global(.cap) {
+    font: 500 10px var(--mono);
+    letter-spacing: 0.04em;
+    fill: var(--muted);
+  }
+  /* Draw in once on scroll (JS only). */
+  :global(.js) .viz :global(.st) {
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 400ms var(--ease) calc(var(--i) * 90ms),
+      transform 400ms var(--ease) calc(var(--i) * 90ms);
+  }
+  :global(.js) .viz :global(.draw) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transform: none;
+    transition:
+      stroke-dashoffset 450ms var(--ease) calc(var(--i) * 90ms),
+      opacity 150ms calc(var(--i) * 90ms);
+  }
+  :global(.js) .viz:global(.in) :global(.st) {
+    opacity: 1;
+    transform: none;
+  }
+  :global(.js) .viz:global(.in) :global(.draw) {
+    stroke-dashoffset: 0;
+  }
+
+  @media (max-width: 1100px) {
+    .wide {
+      display: flex;
+    }
+    .wide .viz {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+    }
+  }
+  @media (max-width: 760px) {
+    .viz,
+    .wide .viz {
+      aspect-ratio: auto;
+      padding: var(--space-4) var(--space-3);
+    }
+    .p-body,
+    .wide .p-body {
+      padding: var(--space-5) var(--space-3) var(--space-2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .viz :global(.st) {
+      opacity: 1;
+      transform: none;
+    }
+    :global(.js) .viz :global(.draw) {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

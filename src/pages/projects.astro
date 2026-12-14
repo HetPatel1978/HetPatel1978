@@ -14,22 +14,31 @@ const projects = sortProjects(await getCollection('projects'));
 >
   <div class="wrap">
     <PageHeader
-      prompt="ls ./projects"
       title="Projects"
       intro="Things I've built at work, in research and at hackathons, newest first."
     />
-    <div class="grid">
-      {projects.map((project) => (
-        <ProjectCard project={project} />
+    <ul class="grid">
+      {projects.map((project, i) => (
+        <li class="reveal" style={`--d:${i % 2}`}>
+          <ProjectCard project={project} />
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </Base>
 
 <style>
   .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

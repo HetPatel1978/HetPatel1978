@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test';
 
 /** Fails the test on any WCAG 2.2 A/AA violation, listing them readably. */
 export async function expectNoA11yViolations(page: Page) {
+  await settleReveals(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -12,13 +13,36 @@ export async function expectNoA11yViolations(page: Page) {
   expect(summary).toEqual([]);
 }
 
-export const DARK_BG = 'rgb(15, 17, 21)';
-export const LIGHT_BG = 'rgb(247, 246, 242)';
+export const DARK_BG = 'rgb(14, 14, 16)';
+export const LIGHT_BG = 'rgb(255, 255, 255)';
 
 export async function bodyBg(page: Page) {
   return page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 }
 
 export function isMobile(page: Page) {
-  return (page.viewportSize()?.width ?? 1280) <= 760;
+  // Below 1180px the pill nav folds into the Menu disclosure (Header.astro).
+  return (page.viewportSize()?.width ?? 1280) < 1180;
+}
+
+/**
+ * Scroll reveals fade content in; axe would measure contrast mid-fade. Scroll through the page
+ * so every reveal runs, then wait for running CSS transitions (not the demo loops) to end.
+ */
+export async function settleReveals(page: Page) {
+  await page.evaluate(async () => {
+    const step = Math.round(innerHeight * 0.6);
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 50));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
 }

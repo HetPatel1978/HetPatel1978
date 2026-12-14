@@ -14,13 +14,14 @@ const publications = sortPublications(await getCollection('publications'));
 >
   <div class="wrap">
     <PageHeader
-      prompt="ls ./research"
       title="Research"
       intro="Papers and reports, newest first. My name is underlined in author lists."
     />
     <div class="list">
       {publications.map((publication) => (
-        <PublicationEntry publication={publication} />
+        <div class="reveal">
+          <PublicationEntry publication={publication} />
+        </div>
       ))}
     </div>
   </div>
@@ -28,6 +29,8 @@ const publications = sortPublications(await getCollection('publications'));
 
 <style>
   .list {
-    border-top: 1px solid var(--border);
+    display: grid;
+    gap: var(--space-5);
+    max-width: 60rem;
   }
 </style>

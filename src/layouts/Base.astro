@@ -22,16 +22,24 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
-      href="/fonts/jetbrains-mono-latin-wght.woff2"
+      href="/fonts/geist-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <!-- Apply a saved theme override before first paint (JS only; without JS the OS setting applies). -->
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Before first paint (JS only): apply a saved theme, and mark html.js so scroll reveals
+         start hidden. Without JS the OS theme applies and everything is simply visible. -->
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
@@ -39,6 +47,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
       } catch {
         /* storage blocked: keep the OS setting */
       }
+      if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
@@ -52,3 +61,20 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     <Footer />
   </body>
 </html>
+
+<script>
+  // Scroll reveal: add .in once an element's top passes 90% of the viewport, and tell it with an 'enter' event so
+  // demos can play once. Elements opt in with .reveal (fade and rise) or [data-enter] (event only).
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        e.target.dispatchEvent(new Event('enter'));
+        io.unobserve(e.target);
+      }
+    },
+    { threshold: 0, rootMargin: '0px 0px -10% 0px' },
+  );
+  document.querySelectorAll('.reveal, [data-enter]').forEach((el) => io.observe(el));
+</script>

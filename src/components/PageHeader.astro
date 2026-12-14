@@ -1,42 +1,43 @@
 ---
 interface Props {
-  /** Decorative shell command shown above the heading, e.g. "ls ./projects". */
-  prompt: string;
   title: string;
   intro?: string;
 }
 
-const { prompt, title, intro } = Astro.props;
+const { title, intro } = Astro.props;
 ---
 
 <header class="page-header">
-  <p class="prompt" aria-hidden="true">
-    <span>$</span> {prompt}
-  </p>
-  <h1>{title}</h1>
+  <h1 class="display">{title}</h1>
   {intro && <p class="intro">{intro}</p>}
+  <slot />
 </header>
 
 <style>
   .page-header {
-    padding-top: 3rem;
-    margin-bottom: 2rem;
-  }
-  .prompt {
-    margin: 0 0 0.75rem;
-    font: 0.9rem var(--mono);
-    color: var(--muted);
-  }
-  .prompt span {
-    color: var(--ok);
+    padding-top: clamp(var(--space-7), 8vw, var(--space-10));
+    margin-bottom: clamp(var(--space-7), 6vw, var(--space-9));
   }
   h1 {
-    margin: 0 0 0.75rem;
-    font-size: clamp(2rem, 6vw, 3rem);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    margin-bottom: var(--space-5);
+  }
+  /* The site's heading voice ends in a full stop; decorative, so not in the text or name. */
+  h1::after {
+    content: '.';
+    content: '.' / '';
   }
   .intro {
     margin: 0;
-    max-width: 42rem;
+    max-width: var(--measure);
+    font-size: var(--text-lg);
     color: var(--muted);
+  }
+  .page-header :global(.actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-6) 0 0;
   }
 </style>

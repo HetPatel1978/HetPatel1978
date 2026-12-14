@@ -18,7 +18,7 @@ const STATUS_LABEL = {
 } as const;
 ---
 
-<article class="pub">
+<article class="pub card">
   {figure && figureAlt && (
     <Image
       src={figure}
@@ -62,73 +62,100 @@ const STATUS_LABEL = {
 
 <style>
   .pub {
-    padding: 1.5rem 0;
-    border-bottom: 1px solid var(--border);
+    padding: clamp(var(--space-5), 3vw, 2.5rem);
   }
   .pub :global(img) {
     width: 100%;
     max-width: 40rem;
     height: auto;
-    margin-bottom: 1rem;
-    border-radius: 6px;
+    margin-bottom: var(--space-4);
+    border-radius: var(--r-well);
     background: #fff;
   }
   h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    max-width: 52rem;
+    margin: 0 0 var(--space-3);
+    max-width: 48rem;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
   }
   p {
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--space-2);
+  }
+  .authors {
+    color: var(--muted);
   }
   .authors strong {
     color: var(--fg);
     font-weight: 700;
     text-decoration: underline;
     text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
-  .authors {
-    color: var(--muted);
-  }
   .meta {
-    font: 0.8rem/1.6 var(--mono);
+    font: 500 var(--text-xs) / 1.6 var(--mono);
     color: var(--muted);
   }
   .status {
     color: var(--fg);
+    font-weight: 600;
   }
   details {
-    margin-top: 0.5rem;
+    margin-top: var(--space-3);
   }
   summary {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--inset);
+    font-weight: 600;
+    font-size: var(--text-sm);
     cursor: pointer;
-    font: 0.875rem var(--mono);
-    color: var(--accent);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    content: '+' / '';
+    margin-left: var(--space-2);
+    color: var(--muted);
+  }
+  details[open] summary::after {
+    content: '−';
+    content: '−' / '';
+  }
+  summary:hover {
+    border-color: var(--fg);
   }
   .abstract {
-    max-width: 44rem;
+    max-width: var(--measure);
+    padding-top: var(--space-4);
   }
   .abstract :global(p) {
-    margin: 0.25rem 0 0.75rem;
+    margin: 0 0 var(--space-3);
   }
   .links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 1rem;
-    font: 0.875rem var(--mono);
+    gap: 0 var(--space-4);
+    margin-top: var(--space-3);
   }
   .links a {
-    display: inline-block;
-    padding-block: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: var(--text-sm);
   }
   .doi {
+    font: 500 var(--text-xs) var(--mono);
     color: var(--muted);
-    font-size: 0.8rem;
   }
 </style>

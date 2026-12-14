@@ -3,7 +3,6 @@
 
 export const site = {
   name: 'Het A Patel',
-  shortName: 'het.patel',
   role: 'AI/ML Engineer',
   focus: 'agents, LLM systems, computer vision',
   availability: 'Open to full-time AI/ML Engineer roles from January 2027',
@@ -50,13 +49,13 @@ export interface NavItem {
 }
 
 export const nav: readonly NavItem[] = [
-  { href: '/', label: 'home' },
-  { href: '/about', label: 'about' },
-  { href: '/experience', label: 'experience' },
-  { href: '/projects', label: 'projects' },
-  { href: '/research', label: 'research' },
-  { href: '/writing', label: 'writing' },
-  { href: '/contact', label: 'contact' },
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/research', label: 'Research' },
+  { href: '/writing', label: 'Writing' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 /**

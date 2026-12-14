@@ -13,21 +13,18 @@ const { posts } = await getPosts();
   description="Articles by Het A Patel on Medium about RAG, LLM systems, transformers and applied AI engineering."
 >
   <div class="wrap">
-    <PageHeader
-      prompt="cat ./writing"
-      title="Writing"
-      intro="My latest posts on Medium, newest first. Updated daily."
-    />
+    <PageHeader title="Writing" intro="My latest posts on Medium, newest first. Updated daily." />
     {posts.length > 0 ? <PostList posts={posts} detailed /> : <p>No posts to show right now.</p>}
     <p class="all">
-      <a href={PROFILE_URL}>All posts on Medium →</a>
+      <a class="btn btn-ghost" href={PROFILE_URL}>
+        All posts on Medium →
+      </a>
     </p>
   </div>
 </Base>
 
 <style>
   .all {
-    margin-top: 2rem;
-    font: 0.9rem var(--mono);
+    margin: var(--space-7) 0 0;
   }
 </style>

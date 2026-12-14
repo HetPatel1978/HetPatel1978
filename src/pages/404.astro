@@ -1,45 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
 ---
 
 <Base title="Page not found" description="This page does not exist.">
-  <div class="wrap notfound">
-    <p class="prompt" aria-hidden="true">
-      <span>$</span> cd {Astro.url.pathname}
-    </p>
-    <h1>404: page not found</h1>
-    <p>There's nothing at this address. It may have moved when the site was rebuilt.</p>
-    <p class="actions">
-      <a class="btn btn-primary" href="/">
-        Go to the home page
-      </a>
-      <a class="btn btn-ghost" href="/projects">
-        See projects
-      </a>
-    </p>
+  <div class="wrap">
+    <PageHeader
+      title="404: page not found"
+      intro="There's nothing at this address. It may have moved when the site was rebuilt."
+    >
+      <p class="actions">
+        <a class="btn btn-primary" href="/">
+          Go to the home page
+        </a>
+        <a class="btn btn-ghost" href="/projects">
+          See projects
+        </a>
+      </p>
+    </PageHeader>
   </div>
 </Base>
-
-<style>
-  .notfound {
-    padding-block: 4rem;
-  }
-  .prompt {
-    font: 0.9rem var(--mono);
-    color: var(--muted);
-    margin: 0 0 1rem;
-  }
-  .prompt span {
-    color: var(--ok);
-  }
-  h1 {
-    font-size: clamp(1.75rem, 6vw, 2.75rem);
-    margin: 0 0 1rem;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-</style>

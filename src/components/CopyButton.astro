@@ -16,16 +16,18 @@ const { value, what } = Astro.props;
 <style>
   .copy {
     min-height: 44px;
-    padding: 0 0.8rem;
-    background: none;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font: 0.8rem var(--mono);
+    padding: 0 var(--space-4);
+    background: var(--bg);
+    border: 1.5px solid var(--fg);
+    border-radius: 999px;
+    box-shadow: 0 2px 0 var(--fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
     cursor: pointer;
   }
-  .copy:hover {
-    color: var(--fg);
+  .copy:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--fg);
   }
 </style>
 

@@ -12,98 +12,116 @@ const { project, as: Heading = 'h2' } = Astro.props;
 const { title, summary, status, result, context, stack, links, date, end } = project.data;
 ---
 
-<article class="card">
-  <Heading class="title">
-    {title}
+<article class="card card-lift">
+  <div class="head">
+    <Heading class="title">{title}</Heading>
     {status === 'in-progress' && <span class="badge">in progress</span>}
-  </Heading>
+  </div>
   <p class="meta">
     <time datetime={date}>{formatRange(date, end)}</time>
     {context && <span> · {context}</span>}
   </p>
   <p class="summary">{summary}</p>
   {result && <p class="result">{result}</p>}
-  <ul class="tags" aria-label="Tech stack">
-    {stack.map((s) => (
-      <li>{s}</li>
-    ))}
-  </ul>
-  {links.length > 0 && (
-    <ul class="links">
-      {links.map((l) => (
-        <li>
-          <a href={l.href}>
-            {l.label}
-            <span class="sr-only">: {title}</span>
-          </a>
-        </li>
+  <div class="foot">
+    <ul class="tags" aria-label="Tech stack">
+      {stack.map((s) => (
+        <li>{s}</li>
       ))}
     </ul>
-  )}
+    {links.length > 0 && (
+      <ul class="links">
+        {links.map((l) => (
+          <li>
+            <a href={l.href}>
+              {l.label}
+              <span class="sr-only">: {title}</span> <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
 </article>
 
 <style>
   .card {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    padding: clamp(var(--space-5), 2.5vw, var(--space-6));
+  }
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-2);
   }
   .title {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: var(--text-xl);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
   }
   .badge {
-    display: inline-block;
+    flex: none;
+    margin-top: 0.15rem;
+    padding: 0.05rem 0.55rem;
+    border: 1.5px solid var(--hot);
+    border-radius: 999px;
+    color: var(--hot);
+    font: 600 var(--text-xs) / 1.6 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
-    margin-left: 0.4rem;
-    padding: 0.05rem 0.4rem;
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    color: var(--accent);
-    font: 0.72rem var(--mono);
-    vertical-align: 0.15em;
   }
   p {
     margin: 0;
   }
   .meta {
-    font: 0.8rem var(--mono);
+    margin-bottom: var(--space-3);
+    font: 500 var(--text-xs) / 1.6 var(--mono);
     color: var(--muted);
   }
-  .result {
-    font: 500 0.875rem var(--mono);
-    color: var(--ok);
+  .summary {
+    max-width: var(--measure);
   }
-  ul {
+  .result {
+    align-self: flex-start;
+    margin-top: var(--space-3);
+    padding: 0.15rem var(--space-3);
+    border-radius: 8px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+  .foot .tags {
+    flex: 1;
+  }
+  .links {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
-    flex-wrap: wrap;
-  }
-  .tags {
-    gap: 0.4rem;
-    margin-top: auto;
-  }
-  .tags li {
-    padding: 0.1rem 0.45rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    color: var(--muted);
-    font: 0.75rem var(--mono);
-  }
-  .links {
-    gap: 0 1.25rem;
-    font: 0.875rem var(--mono);
+    gap: 0 var(--space-4);
   }
   .links a {
-    display: inline-block;
-    padding-block: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
   }
 </style>

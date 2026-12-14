@@ -1,52 +1,123 @@
-/* Design tokens: design/tokens.md (Mockup A). Dark is the default; light comes from the OS
+/* Design tokens: design/tokens.md ("Calm demos"). Light is the default; dark comes from the OS
    via prefers-color-scheme with no JS. [data-theme] is set only by the optional JS toggle. */
 
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
-  font-weight: 100 800;
-  font-style: normal;
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: optional; /* no late swap, so no layout shift */
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
 }
 
 :root {
-  --bg: #0f1115;
-  --surface: #161a20;
-  --border: #2a303a;
-  --fg: #e6e6e3;
-  --muted: #a3a9b3;
-  --accent: #ffb454;
-  --ok: #7fd88f;
-  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --radius: 4px;
-  --wrap: 72rem;
-  --gutter: 1.25rem;
-  color-scheme: dark;
+  --bg: #ffffff;
+  --surface: #f3f3f1;
+  --inset: #ffffff;
+  --line: #e6e5e0;
+  --line-strong: #c4c2bb;
+  --fg: #111113;
+  --muted: #5c5c63;
+  --soft: #64646b;
+  --accent: #2343d1;
+  --on-accent: #ffffff;
+  --ok: #18703c;
+  --ok-bg: #e3f4e8;
+  --hot: #b03a0a;
+  --hot-bg: #fdece3;
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 20px 44px -28px rgb(20 20 40 / 28%);
+  --lift: 0 22px 44px -30px rgb(20 20 30 / 35%);
+  color-scheme: light;
+
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --display-name: clamp(2rem, 3.4vw, 3rem);
+  --display-2: clamp(2.25rem, 4vw, 4rem);
+  --display-1: clamp(2.5rem, 5.6vw, 6rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --section: clamp(4rem, 9vw, 8rem);
+  --gutter: clamp(1.5rem, 5vw, 5rem);
+  --max: 1480px;
+  --measure: 42rem;
+
+  --r: 26px;
+  --r-well: 18px;
+  --r-win: 14px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --dur-3: 500ms;
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f7f6f2;
-    --surface: #ffffff;
-    --border: #d9d6cc;
-    --fg: #1a1a1a;
-    --muted: #55595f;
-    --accent: #8a5300;
-    --ok: #1f7a35;
-    color-scheme: light;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0e0e10;
+    --surface: #17171a;
+    --inset: #0e0e10;
+    --line: #26262b;
+    --line-strong: #3a3a42;
+    --fg: #f2f2f3;
+    --muted: #a0a0a8;
+    --soft: #8f8f98;
+    --accent: #93a6ff;
+    --on-accent: #0c0c0e;
+    --ok: #63d695;
+    --ok-bg: #163021;
+    --hot: #fb9b5c;
+    --hot-bg: #3a2014;
+    --shadow: 0 20px 44px -24px rgb(0 0 0 / 90%);
+    --lift: 0 22px 44px -26px rgb(0 0 0 / 80%);
+    color-scheme: dark;
   }
 }
 
-:root[data-theme='light'] {
-  --bg: #f7f6f2;
-  --surface: #ffffff;
-  --border: #d9d6cc;
-  --fg: #1a1a1a;
-  --muted: #55595f;
-  --accent: #8a5300;
-  --ok: #1f7a35;
-  color-scheme: light;
+:root[data-theme='dark'] {
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --inset: #0e0e10;
+  --line: #26262b;
+  --line-strong: #3a3a42;
+  --fg: #f2f2f3;
+  --muted: #a0a0a8;
+  --soft: #8f8f98;
+  --accent: #93a6ff;
+  --on-accent: #0c0c0e;
+  --ok: #63d695;
+  --ok-bg: #163021;
+  --hot: #fb9b5c;
+  --hot-bg: #3a2014;
+  --shadow: 0 20px 44px -24px rgb(0 0 0 / 90%);
+  --lift: 0 22px 44px -26px rgb(0 0 0 / 80%);
+  color-scheme: dark;
 }
 
 *,
@@ -67,11 +138,16 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--fg);
-  font: 1rem/1.6 var(--sans);
+  font: 400 var(--text-base) / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
   flex: 1;
+}
+
+main:focus {
+  outline: none;
 }
 
 img,
@@ -81,26 +157,39 @@ svg {
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
+  text-decoration-color: var(--line-strong);
   text-underline-offset: 0.2em;
+  transition: color var(--dur-1);
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--mono);
-  line-height: 1.2;
+  margin: 0;
+  font-weight: 700;
   text-wrap: balance;
+}
+
+button {
+  font: inherit;
+  color: inherit;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .wrap {
-  max-width: var(--wrap);
+  width: 100%;
+  max-width: var(--max);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -122,40 +211,159 @@ h3 {
   left: var(--gutter);
   top: -100px;
   z-index: 100;
-  padding: 0.6rem 1rem;
-  background: var(--surface);
-  color: var(--fg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  font: 500 0.875rem var(--mono);
+  padding: var(--space-3) var(--space-4);
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: none;
 }
 
 .skip-link:focus {
-  top: 0.75rem;
+  top: var(--space-3);
+}
+
+/* Section heading: big, tight, with an optional muted second clause. */
+.display {
+  font-size: var(--display-2);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.display .muted {
+  color: var(--soft);
+}
+
+/* Sticker pill: dark outline and a hard bottom shadow. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.2rem var(--space-3);
+  border: 1.5px solid var(--fg);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 2px 0 var(--fg);
+  font-weight: 600;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  font: 500 0.875rem var(--mono);
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 1.35rem;
+  border: 1.5px solid var(--fg);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--fg);
+  font-weight: 600;
+  font-size: var(--text-sm);
   text-decoration: none;
+  transition:
+    transform var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease),
+    background var(--dur-1),
+    color var(--dur-1);
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--fg);
   color: var(--bg);
 }
 
-.btn-ghost {
-  color: var(--accent);
+.btn-primary:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-/* Reduced motion: stop every animation and transition site-wide. */
+.btn-ghost {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.btn-ghost:hover {
+  color: var(--fg);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--fg);
+}
+
+/* Soft card: grey surface, no border, gentle lift on hover. */
+.card {
+  background: var(--surface);
+  border-radius: var(--r);
+  transition:
+    transform var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 0.375rem;
+}
+
+.tags li {
+  padding: 0.1rem var(--space-2);
+  border-radius: 6px;
+  background: var(--inset);
+  color: var(--muted);
+  font: 500 var(--text-xs) / 1.5 var(--mono);
+}
+
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--text-sm);
+}
+
+.status-line::before {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-bg);
+}
+
+@media (hover: hover) {
+  .btn:hover,
+  .pill-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 var(--fg);
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--lift);
+  }
+}
+
+/* Scroll reveal: only when JS ran (html.js, set in Base.astro), so without JS it is all visible. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--dur-3) var(--ease) calc(var(--d, 0) * 80ms),
+    transform var(--dur-3) var(--ease) calc(var(--d, 0) * 80ms);
+}
+
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion: stop every animation and transition site-wide; show everything. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -163,5 +371,9 @@ h3 {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

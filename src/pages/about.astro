@@ -12,11 +12,10 @@ import { site } from '../data/site';
 >
   <div class="wrap">
     <PageHeader
-      prompt="cat ./about"
       title="About"
       intro="AI/ML engineer and graduate student in Artificial Intelligence at Penn State Great Valley."
     />
-    <div class="layout">
+    <div class="layout reveal">
       <div class="bio">
         <p>
           I like the part of AI that comes after the demo: making a system reliable enough that
@@ -38,7 +37,7 @@ import { site } from '../data/site';
           offline document tools at ISRO, where nothing could touch the internet. On weekends I'm
           usually at a hackathon.
         </p>
-        <p class="status">{site.availability}.</p>
+        <p class="status-line">{site.availability}.</p>
         <p class="actions">
           <a class="btn btn-primary" href={site.resume}>
             Download résumé (PDF)
@@ -49,11 +48,11 @@ import { site } from '../data/site';
         </p>
       </div>
       <Image
-        class="portrait"
+        class="portrait card"
         src={portrait}
         alt="Portrait of Het Patel"
-        widths={[240, 480]}
-        sizes="240px"
+        widths={[240, 480, 720]}
+        sizes="(max-width: 860px) 224px, 352px"
         loading="eager"
       />
     </div>
@@ -63,36 +62,45 @@ import { site } from '../data/site';
 <style>
   .layout {
     display: grid;
-    gap: 2rem;
-    grid-template-columns: minmax(0, 42rem) 15rem;
+    grid-template-columns: minmax(0, 42rem) minmax(0, 22rem);
+    justify-content: space-between;
+    gap: var(--space-7) var(--space-9);
     align-items: start;
   }
   .bio p {
-    margin: 0 0 1rem;
+    margin: 0 0 var(--space-5);
+    font-size: var(--text-lg);
+    line-height: 1.65;
   }
-  .status {
-    font: 0.9rem var(--mono);
-    color: var(--ok);
+  .bio p:first-child {
+    font-size: clamp(var(--text-xl), 1.8vw, var(--text-2xl));
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .bio .status-line {
+    margin: var(--space-6) 0 0;
+    font-size: var(--text-sm);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem !important;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 0 !important;
   }
   .portrait {
-    width: 15rem;
+    width: 100%;
+    max-width: 22rem;
     height: auto;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    padding: var(--space-3);
+    border-radius: var(--r);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .layout {
       grid-template-columns: 1fr;
     }
     .portrait {
       grid-row: 1;
-      width: 10rem;
+      max-width: 14rem;
     }
   }
 </style>

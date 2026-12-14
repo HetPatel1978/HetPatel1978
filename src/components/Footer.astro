@@ -5,49 +5,54 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="wrap row">
-    <p>
-      © {year} {site.name}
-    </p>
-    <nav aria-label="Footer">
-      <ul>
-        <li>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </li>
-        <li>
-          <a href={site.links.github}>GitHub</a>
-        </li>
-        <li>
-          <a href={site.links.linkedin}>LinkedIn</a>
-        </li>
-        <li>
-          <a href={site.links.medium}>Medium</a>
-        </li>
-        <li>
-          <a href={site.resume}>resume.pdf</a>
-        </li>
-      </ul>
-    </nav>
+  <div class="wrap">
+    <div class="row">
+      <p>
+        © {year} {site.name}
+      </p>
+      <nav aria-label="Footer">
+        <ul>
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <a href={site.links.github}>GitHub</a>
+          </li>
+          <li>
+            <a href={site.links.linkedin}>LinkedIn</a>
+          </li>
+          <li>
+            <a href={site.links.medium}>Medium</a>
+          </li>
+          <li>
+            <a href={site.resume}>Résumé</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    border-top: 1px solid var(--border);
-    margin-top: 3rem;
-    padding: 1.5rem 0 2.5rem;
-    font: 0.85rem var(--mono);
+    margin-top: var(--section);
     color: var(--muted);
+    font-size: var(--text-sm);
   }
   .row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem 1.5rem;
+    gap: 0 var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+    border-top: 1px solid var(--line);
   }
   p {
     margin: 0;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
   ul {
     list-style: none;
@@ -55,12 +60,14 @@ const year = new Date().getFullYear();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.25rem;
+    gap: 0 var(--space-5);
   }
   a {
-    display: inline-block;
-    padding-block: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--muted);
+    text-decoration: none;
   }
   a:hover {
     color: var(--fg);

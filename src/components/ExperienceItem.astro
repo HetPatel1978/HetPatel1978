@@ -10,47 +10,68 @@ const { role, org, location, note, start, end, bullets } = Astro.props.job.data;
 ---
 
 <article class="job">
-  <h3>
-    {role}, <span class="org">{org}</span>
-  </h3>
-  <p class="meta">
-    <time datetime={start}>{formatRange(start, end)}</time> · {location}
-    {note && ` · ${note}`}
+  <p class="when">
+    <time datetime={start}>{formatRange(start, end)}</time>
   </p>
-  <ul>
-    {bullets.map((b) => (
-      <li>{b}</li>
-    ))}
-  </ul>
+  <div>
+    <h3>
+      {role}, <span class="org">{org}</span>
+    </h3>
+    <p class="meta">
+      {location}
+      {note && ` · ${note}`}
+    </p>
+    <ul>
+      {bullets.map((b) => (
+        <li>{b}</li>
+      ))}
+    </ul>
+  </div>
 </article>
 
 <style>
   .job {
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  .when {
+    margin: 0;
+    padding-top: 0.3rem;
+    font: 500 var(--text-xs) / 1.6 var(--mono);
+    color: var(--muted);
   }
   h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1.05rem;
-    font-weight: 600;
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
   .org {
-    color: var(--accent);
+    color: var(--muted);
+    font-weight: 500;
   }
   .meta {
-    margin: 0 0 0.6rem;
-    font: 0.8rem var(--mono);
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
     color: var(--muted);
   }
   ul {
     margin: 0;
-    padding-left: 1.25rem;
-    max-width: 48rem;
+    padding-left: 1.1rem;
+    max-width: var(--measure);
   }
   li + li {
-    margin-top: 0.35rem;
+    margin-top: var(--space-2);
   }
   li::marker {
-    color: var(--muted);
+    color: var(--line-strong);
+  }
+  @media (max-width: 760px) {
+    .job {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

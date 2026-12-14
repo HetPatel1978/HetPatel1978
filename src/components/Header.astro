@@ -9,8 +9,7 @@ const path = Astro.url.pathname;
   <div class="wrap bar">
     <!-- Accessible name starts with the visible text (WCAG 2.5.3 label in name). -->
     <a class="logo" href="/">
-      <span aria-hidden="true">~/</span>
-      {site.shortName}
+      {site.name}
       <span class="sr-only">, home</span>
     </a>
 
@@ -24,9 +23,7 @@ const path = Astro.url.pathname;
           </li>
         ))}
         <li>
-          <a class="resume" href={site.resume}>
-            resume.pdf
-          </a>
+          <a href={site.resume}>Résumé</a>
         </li>
       </ul>
     </nav>
@@ -35,7 +32,7 @@ const path = Astro.url.pathname;
       <ThemeToggle />
       <!-- No-JS mobile menu: native <details> disclosure. -->
       <details class="nav-mobile">
-        <summary>menu</summary>
+        <summary>Menu</summary>
         <nav aria-label="Primary">
           <ul>
             {nav.map((item) => (
@@ -46,9 +43,7 @@ const path = Astro.url.pathname;
               </li>
             ))}
             <li>
-              <a class="resume" href={site.resume}>
-                resume.pdf
-              </a>
+              <a href={site.resume}>Résumé</a>
             </li>
           </ul>
         </nav>
@@ -58,24 +53,21 @@ const path = Astro.url.pathname;
 </header>
 
 <style>
-  .site-header {
-    border-bottom: 1px solid var(--border);
-  }
   .bar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.75rem;
+    gap: var(--space-5);
+    min-height: 5.5rem;
   }
   .logo {
-    font: 600 1rem var(--mono);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 400 var(--text-2xl) / 1 var(--serif);
     color: var(--fg);
     text-decoration: none;
-    padding-block: 0.6rem;
-  }
-  .logo span {
-    color: var(--accent);
   }
   ul {
     list-style: none;
@@ -84,39 +76,39 @@ const path = Astro.url.pathname;
   }
   .nav-desktop ul {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    font: 0.875rem var(--mono);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: 1.5px solid var(--fg);
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: 0 2px 0 var(--fg);
   }
   .nav-desktop a {
-    display: inline-block;
-    padding-block: 0.6rem;
-  }
-  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: 500;
     color: var(--muted);
     text-decoration: none;
+    transition:
+      background var(--dur-1),
+      color var(--dur-1);
   }
-  nav a:hover,
-  nav a[aria-current='page'] {
+  .nav-desktop a:hover {
     color: var(--fg);
+    background: var(--surface);
   }
-  nav a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.35em;
-  }
-  nav a[aria-current='page']::before {
-    content: './';
-    content: './' / ''; /* decorative: excluded from the accessible name */
-    color: var(--accent);
-  }
-  nav a.resume {
-    color: var(--accent);
+  .nav-desktop a[aria-current='page'] {
+    color: var(--bg);
+    background: var(--fg);
   }
   .tools {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
   .nav-mobile {
     display: none;
@@ -124,39 +116,54 @@ const path = Astro.url.pathname;
   }
   .nav-mobile summary {
     list-style: none;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font: 0.875rem var(--mono);
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--fg);
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: 0 2px 0 var(--fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
     cursor: pointer;
   }
   .nav-mobile summary::-webkit-details-marker {
     display: none;
   }
-  .nav-mobile[open] summary {
-    border-color: var(--accent);
-  }
   .nav-mobile ul {
     position: absolute;
     right: 0;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + var(--space-2));
     z-index: 20;
-    min-width: 12rem;
-    padding-block: 0.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font: 0.9rem var(--mono);
+    min-width: 13rem;
+    padding: var(--space-2);
+    background: var(--bg);
+    border: 1.5px solid var(--fg);
+    border-radius: var(--r-well);
+    box-shadow: 0 2px 0 var(--fg);
   }
-  .nav-mobile li a {
-    display: block;
-    padding: 0.75rem 1rem;
+  .nav-mobile a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: 10px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .nav-mobile a[aria-current='page'] {
+    background: var(--surface);
+    font-weight: 600;
   }
 
-  @media (max-width: 760px) {
+  /* The pill nav sits centred in the bar; below 1180px it folds into the Menu disclosure. */
+  .nav-desktop {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  @media (max-width: 1179px) {
     .nav-desktop {
       display: none;
     }
