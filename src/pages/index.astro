@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
 import Stats from '../components/home/Stats.astro';
 import FeaturedProject from '../components/home/FeaturedProject.astro';
 import PostList from '../components/PostList.astro';
 import { featuredProjects } from '../lib/projects';
 import { getPosts } from '../lib/posts';
-import { site } from '../data/site';
 
 const featured = featuredProjects(await getCollection('projects'));
 const { posts } = await getPosts();
@@ -14,25 +14,7 @@ const latest = posts.slice(0, 3);
 ---
 
 <Base>
-  <section class="wrap hero" aria-labelledby="name">
-    <h1 id="name">{site.name}</h1>
-    <p class="role">
-      {site.role} · {site.focus}
-    </p>
-    <p class="statement">
-      I build AI that <span class="hl">shows its work.</span>
-    </p>
-    <p class="intro">{site.intro}</p>
-    <p class="status-line">{site.availability}</p>
-    <p class="ctas">
-      <a class="btn btn-primary" href={site.resume}>
-        Download résumé <span class="sr-only">(PDF)</span>
-      </a>
-      <a class="btn btn-ghost" href="/projects">
-        View projects <span aria-hidden="true">→</span>
-      </a>
-    </p>
-  </section>
+  <Hero />
 
   <Stats />
 
@@ -70,52 +52,6 @@ const latest = posts.slice(0, 3);
 </Base>
 
 <style>
-  /* Hero rhythm: one step (--hero-step) between blocks, a half step inside a pair. */
-  .hero {
-    --hero-step: clamp(var(--space-5), 2.4vw, var(--space-6));
-    padding-block: clamp(var(--space-6), 7vw, 7rem) 0;
-  }
-  h1 {
-    font: 400 clamp(2.5rem, 4.2vw, 3.75rem) / 1 var(--serif);
-    letter-spacing: -0.01em;
-  }
-  .role {
-    margin: var(--space-2) 0 var(--hero-step);
-    font-size: var(--text-lg);
-    color: var(--muted);
-  }
-  .statement {
-    margin: 0 0 var(--hero-step);
-    font-weight: 700;
-    font-size: clamp(2rem, 3.9vw, 4.2rem);
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-  .hl {
-    padding: 0 0.22em 0.04em;
-    border-radius: 0.35em;
-    background: var(--accent-soft);
-    color: var(--on-accent-soft);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  .intro {
-    max-width: 60ch;
-    margin: 0 0 var(--space-4);
-    font-size: var(--text-lg);
-    color: var(--muted);
-  }
-  .status-line {
-    margin: 0 0 var(--hero-step);
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
   .band {
     padding-top: var(--section);
   }
@@ -150,13 +86,6 @@ const latest = posts.slice(0, 3);
     grid-column: 1 / -1;
   }
   @media (max-width: 760px) {
-    .hero {
-      padding-top: var(--space-5);
-    }
-    .role,
-    .intro {
-      font-size: var(--text-base);
-    }
     .projects {
       grid-template-columns: 1fr;
     }

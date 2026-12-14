@@ -1,39 +1,54 @@
 import { expect, test } from '@playwright/test';
 
-test('hero shows name, role, availability and résumé link as plain text', async ({ page }) => {
+test('hero: two-line headline, one subline and the résumé link, as plain text', async ({
+  page,
+}) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Het A Patel');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'I design AI systems, from research to production.',
+  );
   await expect(
-    page.getByText('AI/ML Engineer · agents, LLM systems, computer vision'),
-  ).toBeVisible();
-  await expect(
-    page.getByText('Open to full-time AI/ML Engineer roles from January 2027'),
+    page.getByText('AI/ML Engineer · M.S. in AI at Penn State, open to roles from Jan 2027.'),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /Download résumé/ })).toHaveAttribute(
     'href',
     '/resume.pdf',
   );
+  await expect(page.getByRole('link', { name: /View projects/ })).toHaveAttribute(
+    'href',
+    '/projects',
+  );
+  // The name is always on screen in the header.
+  await expect(page.locator('header .logo')).toContainText('Het A Patel');
 });
 
-test('hero is stacked: name, role, statement, intro, status, buttons; the highlight is flat', async ({
+test('hero is centered, has no highlight pill, and fills most of the first screen', async ({
   page,
 }) => {
   await page.goto('/');
   const hero = page.locator('.hero');
-  await expect(hero.locator('.intro')).toHaveText(
-    'AI/ML engineer finishing my M.S. at Penn State. I build agents, LLM systems and computer vision for high-stakes work.',
-  );
-  await expect(page.locator('.hero .pill')).toHaveCount(0);
-  const hl = await hero.locator('.hl').evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { shadow: s.boxShadow, border: s.borderTopStyle };
+  await expect(hero.locator('.hl, .pill')).toHaveCount(0);
+  const m = await hero.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const mid = (s: string) => {
+      const b = el.querySelector(s)!.getBoundingClientRect();
+      return Math.round(b.left + b.width / 2);
+    };
+    const header = document.querySelector('header')!.getBoundingClientRect().height;
+    return {
+      share: (r.height + header) / innerHeight,
+      centers: [mid('.l1'), mid('.l2'), mid('.sub'), mid('.ctas')],
+      heroSize: parseFloat(getComputedStyle(el.querySelector('h1')!).fontSize),
+      biggestBelow: Math.max(
+        ...[...document.querySelectorAll('main h2')].map((h) =>
+          parseFloat(getComputedStyle(h).fontSize),
+        ),
+      ),
+    };
   });
-  expect(hl).toEqual({ shadow: 'none', border: 'none' });
-  // Everything below the headline is one left-aligned column.
-  const lefts = await hero
-    .locator('h1, .role, .statement, .intro, .status-line, .ctas')
-    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
-  expect(new Set(lefts).size).toBe(1);
+  expect(m.share).toBeGreaterThan(0.85);
+  for (const c of m.centers) expect(Math.abs(c - m.centers[0])).toBeLessThanOrEqual(2);
+  expect(m.heroSize).toBeGreaterThan(m.biggestBelow);
 });
 
 test('the TULIP card keeps the simple diagram and links to the full pipeline figure', async ({

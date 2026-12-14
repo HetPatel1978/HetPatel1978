@@ -5,6 +5,7 @@ export const site = {
   name: 'Het A Patel',
   role: 'AI/ML Engineer',
   focus: 'agents, LLM systems, computer vision',
+  heroSub: 'AI/ML Engineer · M.S. in AI at Penn State, open to roles from Jan 2027.',
   availability: 'Open to full-time AI/ML Engineer roles from January 2027',
   intro:
     'AI/ML engineer finishing my M.S. at Penn State. I build agents, LLM systems and computer vision for high-stakes work.',

@@ -1,0 +1,97 @@
+---
+// Home hero: a centered two-line headline (dark, then soft gray) in Bricolage Grotesque, one
+// subline in the body font, and the two actions. It fills most of the first screen.
+// The one entrance animation is CSS only (the blocks rise and fade in, staggered) and is
+// switched off under prefers-reduced-motion; without JS everything is simply visible.
+import { site } from '../../data/site';
+---
+
+<section class="wrap hero" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="headline in" style="--n:0">
+    <span class="l1">I design AI systems,</span>{' '}
+    <span class="l2">from research to production.</span>
+  </h1>
+  <p class="sub in" style="--n:1">
+    {site.heroSub}
+  </p>
+  <p class="ctas in" style="--n:2">
+    <a class="btn btn-primary" href={site.resume}>
+      Download résumé <span class="sr-only">(PDF)</span>
+    </a>
+    <a class="btn btn-ghost" href="/projects">
+      View projects <span aria-hidden="true">→</span>
+    </a>
+  </p>
+</section>
+
+<style>
+  .hero {
+    min-height: calc(88svh - 5.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--space-7) var(--space-8);
+    text-align: center;
+  }
+  /* Matches the reference: heavy grotesk, line-height 1, tight tracking. */
+  .headline {
+    margin: 0;
+    font: 720 clamp(2.6rem, 5.8vw, 6rem) / 1 var(--display);
+    letter-spacing: -0.02em;
+  }
+  .headline span {
+    display: block;
+  }
+  .l2 {
+    color: var(--fg-soft);
+  }
+  .sub {
+    max-width: 62ch;
+    margin: var(--space-5) 0 0;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin: var(--space-7) 0 0;
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .in {
+    animation: hero-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--n) * 90ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .in {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      min-height: calc(88svh - 4.5rem);
+      padding-block: var(--space-6) var(--space-7);
+    }
+    .sub {
+      font-size: var(--text-base);
+    }
+    .ctas {
+      width: 100%;
+    }
+    .ctas .btn {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+</style>

@@ -13,6 +13,13 @@
   font-weight: 400;
   font-display: optional;
 }
+/* Hero headline and the name in the header: a basic-Latin subset at the one weight used. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage-grotesque-latin-720.woff2') format('woff2');
+  font-weight: 720;
+  font-display: optional;
+}
 @font-face {
   font-family: 'Geist Mono';
   src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
@@ -28,6 +35,7 @@
   --line-strong: #c4c2bb;
   --fg: #111113;
   --muted: #5c5c63;
+  --fg-soft: #8c8c87; /* second headline line; large text only */
   --soft: #64646b;
   --accent: #2343d1;
   --on-accent: #ffffff;
@@ -44,6 +52,7 @@
 
   --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --display: 'Bricolage Grotesque', var(--sans);
   --mono: 'Geist Mono', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 
   --text-xs: 0.75rem;
@@ -90,6 +99,7 @@
     --line-strong: #3a3a42;
     --fg: #f2f2f3;
     --muted: #a0a0a8;
+    --fg-soft: #85858d;
     --soft: #8f8f98;
     --accent: #93a6ff;
     --on-accent: #0c0c0e;
@@ -113,6 +123,7 @@
   --line-strong: #3a3a42;
   --fg: #f2f2f3;
   --muted: #a0a0a8;
+  --fg-soft: #85858d;
   --soft: #8f8f98;
   --accent: #93a6ff;
   --on-accent: #0c0c0e;
