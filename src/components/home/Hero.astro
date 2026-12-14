@@ -4,9 +4,46 @@
 // The one entrance animation is CSS only (the blocks rise and fade in, staggered) and is
 // switched off under prefers-reduced-motion; without JS everything is simply visible.
 import { site } from '../../data/site';
+
+// Background texture: core ML formulas drifting faintly in the empty bands above and below the
+// text. Decorative only (aria-hidden, no pointer events); still under reduced motion.
+// The text is CSS generated content (data-t), so it never enters the page text or the
+// accessibility tree. x, y are percentages of the hero; m is where the few shown on phones sit (below the buttons).
+// Each anchors on its left edge, centre or right edge depending on how close it is to a side.
+type Formula = { t: string; x: number; y: number; m?: [number, number] };
+const anchor = (x: number) => (x < 10 ? '0%' : x > 85 ? '-100%' : '-50%');
+const formulas: Formula[] = [
+  { t: 'softmax(zᵢ) = eᶻⁱ / Σⱼ eᶻʲ', x: 4, y: 6, m: [2, 89] },
+  { t: 'Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V', x: 34, y: 3 },
+  { t: 'θ ← θ − η∇θL', x: 78, y: 8, m: [98, 89] },
+  { t: 'σ(x) = 1 / (1 + e⁻ˣ)', x: 58, y: 14 },
+  { t: 'ReLU(x) = max(0, x)', x: 16, y: 17 },
+  { t: 'ŷ = Wx + b', x: 90, y: 20 },
+  { t: 'L = −Σ y log ŷ', x: 6, y: 84, m: [2, 96] },
+  { t: '∂L/∂w', x: 26, y: 93 },
+  { t: 'KL(p ‖ q) = Σ p log(p/q)', x: 40, y: 86 },
+  { t: 'p(y | x)', x: 62, y: 95, m: [98, 96] },
+  { t: 'MSE = 1/n Σ (y − ŷ)²', x: 72, y: 83 },
+  { t: 'x̂ = (x − μ) / σ', x: 88, y: 92 },
+  { t: 'λ‖w‖²', x: 96, y: 52 },
+  { t: 'argmax', x: 1, y: 48 },
+];
 ---
 
 <section class="wrap hero" aria-labelledby="hero-title">
+  <div class="formulas" aria-hidden="true">
+    {formulas.map((f, i) => (
+      <span
+        data-t={f.t}
+        class:list={['f', { m: f.m }]}
+        style={[
+          `--x:${f.x}%;--y:${f.y}%;--a:${anchor(f.x)}`,
+          f.m ? `--mx:${f.m[0]}%;--my:${f.m[1]}%;--ma:${anchor(f.m[0])}` : '',
+          `--d:${9 + (i % 5) * 1.7}s;--o:${-(i * 1.3).toFixed(1)}s`,
+        ].join(';')}
+      ></span>
+    ))}
+  </div>
   <h1 id="hero-title" class="headline in" style="--n:0">
     <span class="l1">I design AI systems,</span>{' '}
     <span class="l2">from research to production.</span>
@@ -26,6 +63,8 @@ import { site } from '../../data/site';
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     min-height: calc(88svh - 5.5rem);
     display: flex;
     flex-direction: column;
@@ -34,6 +73,54 @@ import { site } from '../../data/site';
     padding-block: var(--space-7) var(--space-8);
     text-align: center;
   }
+  .formulas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  .f {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: var(--a) 0;
+    font: 400 var(--text-sm) / 1 var(--mono);
+    white-space: nowrap;
+    color: var(--fg-soft);
+    opacity: 0.45;
+    animation: drift var(--d) ease-in-out var(--o) infinite alternate;
+  }
+  /* Generated content: purely decorative, so it is not part of the page's text. */
+  .f::before {
+    content: attr(data-t);
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .f {
+      animation: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .f:not(.m) {
+      display: none;
+    }
+    .f {
+      left: var(--mx);
+      top: var(--my);
+      translate: var(--ma) 0;
+      font-size: var(--text-xs);
+    }
+  }
+
   /* Matches the reference: heavy grotesk, line-height 1, tight tracking. */
   .headline {
     margin: 0;
