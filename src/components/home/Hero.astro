@@ -199,7 +199,8 @@ const stream = items.map((t, i) => {
   .note {
     position: absolute;
     top: var(--space-6);
-    left: var(--gutter);
+    /* The arrow tip lands under the centre of the cap logo in the header. */
+    left: calc(var(--gutter) + 1.4rem);
     display: flex;
     align-items: flex-start;
     gap: var(--space-1);
@@ -243,6 +244,9 @@ const stream = items.map((t, i) => {
     }
     .note span {
       padding-top: 1.2rem;
+    }
+    .arrow {
+      margin-top: -1.5rem;
     }
     .hi {
       top: var(--space-5);

@@ -7,10 +7,22 @@ const path = Astro.url.pathname;
 
 <header class="site-header">
   <div class="wrap bar">
-    <!-- Accessible name starts with the visible text (WCAG 2.5.3 label in name). -->
+    <!-- The cap mark (same drawing as the favicon); the link's name is the text in sr-only. -->
     <a class="logo" href="/">
-      {site.name}
-      <span class="sr-only">, home</span>
+      <svg class="cap" viewBox="0 0 40 40" aria-hidden="true">
+        <path class="cap-b" d="M8.5 24C8.5 13.5 13.6 6.5 20 6.5S31.5 13.5 31.5 24Z" />
+        <path
+          class="cap-k"
+          d="M14 12.5C16 11.2 18 10.8 20 10.8S24 11.2 26 12.5M11.5 18C14.5 16.6 17.2 16.2 20 16.2S25.5 16.6 28.5 18"
+        />
+        <rect class="cap-b" x="6" y="22" width="28" height="10" rx="3" />
+        <path
+          class="cap-r"
+          d="M10 24.5V29.5M13.5 24.5V29.5M17 24.5V29.5M20.5 24.5V29.5M24 24.5V29.5"
+        />
+        <rect class="cap-t" x="27.5" y="23.5" width="4" height="7" rx="1" />
+      </svg>
+      <span class="sr-only">{site.name}, home</span>
     </a>
 
     <nav class="nav-desktop" aria-label="Primary">
@@ -64,11 +76,60 @@ const path = Astro.url.pathname;
   .logo {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px;
-    font: 720 var(--text-xl) / 1 var(--display);
-    letter-spacing: -0.02em;
     color: var(--fg);
     text-decoration: none;
+  }
+  .cap {
+    width: 2.75rem;
+    height: 2.75rem;
+    transform-origin: 50% 85%;
+  }
+  .cap-b {
+    fill: currentColor;
+  }
+  .cap-k {
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    opacity: 0.35;
+  }
+  .cap-r {
+    stroke: var(--bg);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .cap-t {
+    fill: var(--accent);
+  }
+  /* A little wiggle on hover or keyboard focus, like a cap being tugged. */
+  @keyframes cap-wiggle {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(-12deg) translateY(-2px);
+    }
+    45% {
+      transform: rotate(9deg) translateY(-1px);
+    }
+    70% {
+      transform: rotate(-4deg);
+    }
+  }
+  .logo:hover .cap,
+  .logo:focus-visible .cap {
+    animation: cap-wiggle 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo:hover .cap,
+    .logo:focus-visible .cap {
+      animation: none;
+    }
   }
   ul {
     list-style: none;
