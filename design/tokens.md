@@ -95,6 +95,8 @@ Every diagram and image uses one look, in both themes:
   `--line-strong` stroke, the key step filled `--accent` with `--on-accent` text, outputs
   outlined in `--accent`, arrows `--muted`. Text is Geist 14px; small caps labels are Geist
   Mono 10px. They follow the theme automatically.
+- Under 600px each diagram swaps to a narrow stacked layout (260 units wide, labels 12px,
+  text 14px), so labels stay at least about 10px on a 320px phone instead of shrinking to 5px.
 - Raster screenshots and old figures are redrawn as SVG in this style rather than embedded.
 
 ## Motion

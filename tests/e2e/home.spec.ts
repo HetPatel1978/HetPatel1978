@@ -77,6 +77,22 @@ test('numbers section shows the five stats from the old site and settles on exac
 });
 
 test.describe('on a small phone', () => {
+  test('diagram labels stay readable (narrow layout, labels at least 11px)', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    const sizes = await page.evaluate(() =>
+      [...document.querySelectorAll('.dg-well svg.dg')]
+        .filter((svg) => svg.getBoundingClientRect().width > 0)
+        .map((svg) => {
+          const scale =
+            svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width;
+          return parseFloat(getComputedStyle(svg.querySelector('.cap')!).fontSize) * scale;
+        }),
+    );
+    expect(sizes).toHaveLength(3);
+    for (const px of sizes) expect(px).toBeGreaterThanOrEqual(11);
+  });
+
   test.use({ viewport: { width: 375, height: 667 } });
   test('résumé link is above the fold and nothing scrolls sideways', async ({ page }) => {
     await page.goto('/');

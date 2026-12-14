@@ -486,6 +486,26 @@ button {
   }
 }
 
+/* Under 600px each diagram swaps to its narrow stacked layout, drawn at a larger label size,
+   so labels render at about 11 to 13px on a 375px phone instead of 7px. */
+.dg-n {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .dg-well > svg.dg.dg-w {
+    display: none;
+  }
+  .dg-well > svg.dg.dg-n {
+    display: block;
+    max-width: 20rem;
+    margin-inline: auto;
+  }
+  .dg-n .cap {
+    font-size: 12px;
+  }
+}
+
 /* Scroll reveal: only when JS ran (html.js, set in Base.astro), so without JS it is all visible. */
 .js .reveal {
   opacity: 0;
