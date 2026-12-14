@@ -23,7 +23,8 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- ?v=cap: a new URL so browsers drop the cached terminal icon. Bump it when the icon changes. -->
+    <link rel="icon" href="/favicon.svg?v=cap" type="image/svg+xml" />
     <link
       rel="preload"
       href="/fonts/geist-latin-wght-normal.woff2"
