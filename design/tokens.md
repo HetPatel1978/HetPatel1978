@@ -83,6 +83,20 @@ Headings: Geist 700, line-height 1.02 to 1.25, tracking -0.04em for display size
 - Touch targets ≥ 44×44px for links and buttons; small inline controls (citation chips,
   v1/v2) extend their hit area to at least 24px with padding.
 
+## Figures
+
+Every diagram and image uses one look, in both themes:
+
+- Frame: `--surface` with radius `--r` and padding 12 to 24px. A card is the frame for the
+  diagram inside it; a standalone image uses `.frame`.
+- Diagram well: `--inset` (white in light, near-black in dark), radius `--r-well`, padding 24
+  to 48px (16px on phones). Photos sit directly in the frame with radius `--r-well`.
+- Diagram drawing: SVG with no fixed colors, only tokens: boxes `--surface` with a
+  `--line-strong` stroke, the key step filled `--accent` with `--on-accent` text, outputs
+  outlined in `--accent`, arrows `--muted`. Text is Geist 14px; small caps labels are Geist
+  Mono 10px. They follow the theme automatically.
+- Raster screenshots and old figures are redrawn as SVG in this style rather than embedded.
+
 ## Motion
 
 Tokens: `--ease` cubic-bezier(.2, .8, .2, 1); `--dur-1` 150ms (color), `--dur-2` 250ms
@@ -90,9 +104,9 @@ Tokens: `--ease` cubic-bezier(.2, .8, .2, 1); `--dur-1` 150ms (color), `--dur-2`
 
 - Reveal: elements marked `.reveal` fade in and rise 16px once their top edge passes 90% of the viewport, staggered
   80ms. Only when JS ran (`html.js`), so without JS everything is simply visible.
-- Demos play once when they scroll into view: the agent trace steps through (Replay button
-  after), the RAG card highlights each source, eval bars fill, the pose skeleton moves three
-  cycles and stops. Diagrams draw their arrows once.
+- Home numbers count up once (1.2s, ease-out) when they scroll into view. The final value is in
+  the HTML, so without JS or with reduced motion they are simply shown; screen readers always
+  get the final value. Diagrams draw their boxes and arrows in once.
 - Hover (pointer devices only): cards lift 4px with `--lift`; buttons and pills lift 2px
   and their sticker shadow grows; press drops 1px.
 - `prefers-reduced-motion: reduce` turns off every animation and transition site-wide and

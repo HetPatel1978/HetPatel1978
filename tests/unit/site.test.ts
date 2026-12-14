@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCurrent, nav, site } from '../../src/data/site';
+import { isCurrent, nav, site, splitStat, stats } from '../../src/data/site';
 import { containsPhone } from '../../src/lib/phone';
 
 describe('isCurrent', () => {
@@ -36,5 +36,25 @@ describe('site data', () => {
   });
   it('contains no phone number', () => {
     expect(containsPhone(JSON.stringify(site))).toBe(false);
+  });
+});
+
+describe('stats', () => {
+  it('match the pre-redesign site exactly', () => {
+    expect(stats.map((s) => `${s.value} ${s.label}`)).toEqual([
+      '3 Publications, 2 in journals',
+      '74.9% Fewer manual AML reviews at TrueFlag',
+      '800+ Live video feeds scaled at VMukti',
+      '~7.8× Faster generation, TokenForge',
+      '2 Hackathon finishes this fall, 1 win',
+    ]);
+  });
+
+  it('split into prefix, number and suffix for the count-up', () => {
+    expect(splitStat('~7.8×')).toEqual({ prefix: '~', number: 7.8, decimals: 1, suffix: '×' });
+    expect(splitStat('74.9%')).toEqual({ prefix: '', number: 74.9, decimals: 1, suffix: '%' });
+    expect(splitStat('800+')).toEqual({ prefix: '', number: 800, decimals: 0, suffix: '+' });
+    expect(splitStat('3')).toEqual({ prefix: '', number: 3, decimals: 0, suffix: '' });
+    expect(splitStat('n/a')).toBeNull();
   });
 });

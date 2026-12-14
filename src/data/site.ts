@@ -70,3 +70,30 @@ export function isCurrent(href: string, pathname: string): boolean {
       .replace(/(.)\/+$/, '$1') || '/';
   return norm(href) === norm(pathname);
 }
+
+export interface Stat {
+  /** Shown exactly as written; the count-up animates only the number inside it. */
+  value: string;
+  label: string;
+}
+
+/** Home-page numbers, copied exactly from the pre-redesign site (2026-12-14). Do not edit. */
+export const stats: readonly Stat[] = [
+  { value: '3', label: 'Publications, 2 in journals' },
+  { value: '74.9%', label: 'Fewer manual AML reviews at TrueFlag' },
+  { value: '800+', label: 'Live video feeds scaled at VMukti' },
+  { value: '~7.8×', label: 'Faster generation, TokenForge' },
+  { value: '2', label: 'Hackathon finishes this fall, 1 win' },
+];
+
+/** Splits "~7.8×" into prefix "~", number 7.8 with 1 decimal, suffix "×". */
+export function splitStat(value: string): {
+  prefix: string;
+  number: number;
+  decimals: number;
+  suffix: string;
+} | null {
+  const m = /^(\D*)(\d+(?:\.(\d+))?)(\D*)$/.exec(value);
+  if (!m) return null;
+  return { prefix: m[1], number: Number(m[2]), decimals: m[3]?.length ?? 0, suffix: m[4] };
+}

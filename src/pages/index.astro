@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import HowIWork from '../components/home/HowIWork.astro';
+import Stats from '../components/home/Stats.astro';
 import FeaturedProject from '../components/home/FeaturedProject.astro';
 import PostList from '../components/PostList.astro';
 import { featuredProjects } from '../lib/projects';
@@ -46,7 +46,7 @@ const more = [
     </div>
   </section>
 
-  <HowIWork />
+  <Stats />
 
   <section class="wrap band" aria-labelledby="featured">
     <div class="band-head reveal">

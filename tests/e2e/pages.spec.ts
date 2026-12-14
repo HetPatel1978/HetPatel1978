@@ -6,6 +6,9 @@ test('research lists 4 entries, highlights Het, and shows no TULIP results', asy
   await expect(page.locator('article.pub strong', { hasText: 'H. Patel' })).toHaveCount(4);
   const pd = page.locator('article.pub', { hasText: "Parkinson's Disease" });
   await expect(pd).toContainText('In preparation');
+  // Only the simple, approved diagram: no method steps or result tables.
+  await expect(pd.getByRole('img')).toHaveAttribute('aria-label', /single-camera video/);
+  await expect(pd.locator('svg text')).not.toContainText(['Triangulation', 'Classification']);
   await pd.getByText('Abstract').click();
   await expect(pd.locator('.abstract')).toBeVisible();
   await expect(pd).not.toContainText('%');

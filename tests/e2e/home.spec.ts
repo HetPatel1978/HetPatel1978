@@ -53,36 +53,27 @@ test('latest writing shows 3 posts', async ({ page }) => {
   await expect(section.locator('ul.posts > li')).toHaveCount(3);
 });
 
-test('the eval demo shows no exact scores', async ({ page }) => {
-  await page.goto('/');
-  const card = page.locator('[data-evals]');
-  await expect(card).toBeVisible();
-  const text = (await card.locator('..').innerText()) + (await card.innerText());
-  expect(text).not.toMatch(/\d\.\d|\d+\s*\/\s*\d+|test questions/);
-});
+const STATS = [
+  ['3', 'Publications, 2 in journals'],
+  ['74.9%', 'Fewer manual AML reviews at TrueFlag'],
+  ['800+', 'Live video feeds scaled at VMukti'],
+  ['~7.8×', 'Faster generation, TokenForge'],
+  ['2', 'Hackathon finishes this fall, 1 win'],
+];
 
-test('demos work from the keyboard', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit does not Tab to buttons by default');
+test('numbers section shows the five stats from the old site and settles on exact values', async ({
+  page,
+}) => {
   await page.goto('/');
-  // Eval: switching to v1 by keyboard flags checks below the bar, in text not just color.
-  const v1 = page.getByRole('button', { name: 'v1' });
-  await v1.focus();
-  await page.keyboard.press('Enter');
-  await expect(v1).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.ev-foot .pass')).toHaveText('3 checks below the bar');
-  // RAG: focusing a citation highlights its source.
-  const cite = page.locator('.cite[data-cite="2"]');
-  await cite.focus();
-  await expect(page.locator('#src-2')).toHaveClass(/\bon\b/);
-  // Trace: once played, Replay is a real button that runs it again.
-  await page.locator('[data-trace]').scrollIntoViewIfNeeded();
-  const replay = page.getByRole('button', { name: 'Replay the agent trace' });
-  await expect(replay).toBeVisible({ timeout: 5000 });
-  await replay.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('[data-trace-status]')).toHaveText('4 steps · done', {
-    timeout: 5000,
-  });
+  const items = page.locator('[data-stats] > li');
+  await expect(items).toHaveCount(5);
+  await items.first().scrollIntoViewIfNeeded();
+  for (const [i, [value, label]] of STATS.entries()) {
+    await expect(items.nth(i).locator('[data-count]')).toHaveText(value, { timeout: 4000 });
+    await expect(items.nth(i).locator('.l')).toHaveText(label);
+  }
+  // Screen readers get the final value, never the counting text.
+  await expect(page.getByRole('region', { name: 'Highlights' })).toContainText('74.9%');
 });
 
 test.describe('on a small phone', () => {
@@ -98,25 +89,16 @@ test.describe('on a small phone', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('every section, demo step and diagram part is visible as static content', async ({
-    page,
-  }) => {
+  test('every section, number and diagram part is visible as static content', async ({ page }) => {
     await page.goto('/');
     const hidden = await page.evaluate(
       () =>
-        [...document.querySelectorAll('.reveal, .trace li, .viz .st, .fill')].filter((el) => {
-          const s = getComputedStyle(el);
-          return s.opacity === '0' || s.width === '0px';
-        }).length,
+        [...document.querySelectorAll('.reveal, .dg-well .st')].filter(
+          (el) => getComputedStyle(el).opacity === '0',
+        ).length,
     );
     expect(hidden).toBe(0);
-    await expect(page.locator('.trace li')).toHaveCount(6);
-    await expect(page.locator('.ev-st')).toHaveText([
-      'above bar',
-      'above bar',
-      'above bar',
-      'above bar',
-    ]);
+    await expect(page.locator('[data-count]')).toHaveText(STATS.map(([v]) => v));
   });
 });
 
@@ -134,10 +116,11 @@ test.describe('with reduced motion', () => {
     expect(moving).toBe(0);
     const hidden = await page.evaluate(
       () =>
-        [...document.querySelectorAll('.reveal, .trace li, .viz .st')].filter(
+        [...document.querySelectorAll('.reveal, .dg-well .st')].filter(
           (el) => getComputedStyle(el).opacity === '0',
         ).length,
     );
     expect(hidden).toBe(0);
+    await expect(page.locator('[data-count]')).toHaveText(STATS.map(([v]) => v));
   });
 });

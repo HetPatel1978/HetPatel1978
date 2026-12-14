@@ -16,7 +16,7 @@ const diagram = diagrams[project.id];
 
 <article class:list={['project', 'card', 'card-lift', { wide }]}>
   {diagram && (
-    <figure class="viz" role="img" aria-label={diagram.alt} data-enter>
+    <figure class="viz dg-well" role="img" aria-label={diagram.alt} data-enter>
       <Fragment set:html={diagram.svg} />
     </figure>
   )}
@@ -57,13 +57,7 @@ const diagram = diagrams[project.id];
     padding: var(--space-3);
   }
   .viz {
-    margin: 0;
     aspect-ratio: 16 / 10;
-    display: grid;
-    place-items: center;
-    padding: clamp(var(--space-5), 3vw, 2.75rem);
-    background: var(--inset);
-    border-radius: var(--r-well);
   }
   .p-body {
     flex: 1;
@@ -159,88 +153,6 @@ const diagram = diagrams[project.id];
     max-width: 36rem;
   }
 
-  /* Diagram SVG */
-  .viz :global(.dg) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .viz :global(text) {
-    font: 500 14px var(--sans);
-    fill: var(--fg);
-  }
-  .viz :global(.bx) {
-    fill: var(--surface);
-    stroke: var(--line-strong);
-  }
-  .viz :global(.ac) {
-    fill: var(--accent);
-  }
-  .viz :global(.on) {
-    fill: var(--on-accent);
-  }
-  .viz :global(.ao) {
-    fill: var(--surface);
-    stroke: var(--accent);
-    stroke-width: 1.5;
-  }
-  .viz :global(.dash) {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-dasharray: 4 4;
-  }
-  .viz :global(.ln) {
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 1.25;
-  }
-  .viz :global(.mk) {
-    fill: var(--muted);
-  }
-  .viz :global(.orbit) {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-dasharray: 3 5;
-  }
-  .viz :global(.sm) {
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .viz :global(.acc) {
-    fill: var(--accent);
-  }
-  .viz :global(.big) {
-    font: 700 16px var(--sans);
-  }
-  .viz :global(.cap) {
-    font: 500 10px var(--mono);
-    letter-spacing: 0.04em;
-    fill: var(--muted);
-  }
-  /* Draw in once on scroll (JS only). */
-  :global(.js) .viz :global(.st) {
-    opacity: 0;
-    transform: translateY(6px);
-    transition:
-      opacity 400ms var(--ease) calc(var(--i) * 90ms),
-      transform 400ms var(--ease) calc(var(--i) * 90ms);
-  }
-  :global(.js) .viz :global(.draw) {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transform: none;
-    transition:
-      stroke-dashoffset 450ms var(--ease) calc(var(--i) * 90ms),
-      opacity 150ms calc(var(--i) * 90ms);
-  }
-  :global(.js) .viz:global(.in) :global(.st) {
-    opacity: 1;
-    transform: none;
-  }
-  :global(.js) .viz:global(.in) :global(.draw) {
-    stroke-dashoffset: 0;
-  }
-
   @media (max-width: 1100px) {
     .wide {
       display: flex;
@@ -254,20 +166,10 @@ const diagram = diagrams[project.id];
     .viz,
     .wide .viz {
       aspect-ratio: auto;
-      padding: var(--space-4) var(--space-3);
     }
     .p-body,
     .wide .p-body {
       padding: var(--space-5) var(--space-3) var(--space-2);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.js) .viz :global(.st) {
-      opacity: 1;
-      transform: none;
-    }
-    :global(.js) .viz :global(.draw) {
-      stroke-dashoffset: 0;
     }
   }
 </style>

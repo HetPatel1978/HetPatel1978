@@ -47,14 +47,15 @@ import { site } from '../data/site';
           </a>
         </p>
       </div>
-      <Image
-        class="portrait card"
-        src={portrait}
-        alt="Portrait of Het Patel"
-        widths={[240, 480, 720]}
-        sizes="(max-width: 860px) 224px, 352px"
-        loading="eager"
-      />
+      <figure class="frame portrait">
+        <Image
+          src={portrait}
+          alt="Portrait of Het Patel"
+          widths={[240, 480, 720]}
+          sizes="(max-width: 860px) 224px, 352px"
+          loading="eager"
+        />
+      </figure>
     </div>
   </div>
 </Base>
@@ -90,9 +91,6 @@ import { site } from '../data/site';
   .portrait {
     width: 100%;
     max-width: 22rem;
-    height: auto;
-    padding: var(--space-3);
-    border-radius: var(--r);
   }
   @media (max-width: 860px) {
     .layout {

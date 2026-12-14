@@ -91,6 +91,11 @@ export const diagrams: Record<string, Diagram> = {
     svg: tulip,
     alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
   },
+  // Research page: the same simple, approved TULIP diagram (no method details or results).
+  'monocular-3d-parkinsons': {
+    svg: tulip,
+    alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
+  },
   tokenforge: {
     svg: tokenforge,
     alt: 'Loop: six agents rewrite a small language model kernel, a benchmark scores each rewrite, and results go to MongoDB Atlas vector memory that the agents consult on later runs.',
