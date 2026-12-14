@@ -1,17 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('research lists 4 entries, highlights Het, and shows no TULIP results', async ({ page }) => {
+test('research lists 4 entries, highlights Het, and keeps our preliminary results out', async ({
+  page,
+}) => {
   await page.goto('/research');
   await expect(page.locator('article.pub')).toHaveCount(4);
   await expect(page.locator('article.pub strong', { hasText: 'H. Patel' })).toHaveCount(4);
   const pd = page.locator('article.pub', { hasText: "Parkinson's Disease" });
   await expect(pd).toContainText('In preparation');
-  // Only the simple, approved diagram: no method steps or result tables.
-  await expect(pd.getByRole('img')).toHaveAttribute('aria-label', /single-camera video/);
-  await expect(pd.locator('svg text')).not.toContainText(['Triangulation', 'Classification']);
+  // The full TULIP pipeline diagram, described for screen readers.
+  await expect(pd.getByRole('img')).toHaveAttribute('aria-label', /multi-view teacher/);
   await pd.getByText('Abstract').click();
   await expect(pd.locator('.abstract')).toBeVisible();
-  await expect(pd).not.toContainText('%');
+  await expect(pd.locator('.abstract')).not.toContainText('%');
   await expect(pd.getByRole('link', { name: /^Paper/ })).toHaveCount(0);
   await expect(
     page

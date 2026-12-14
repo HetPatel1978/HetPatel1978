@@ -1,3 +1,5 @@
+import { tulipPipeline } from './tulip-pipeline';
+
 // Hand-drawn SVG architecture diagrams for featured projects, keyed by project id.
 // Each part is wrapped in a step (.st, --i = order) so it can draw in once on scroll.
 // Labels only restate facts already on the project card; no metrics beyond the card's result.
@@ -274,18 +276,6 @@ const dnaNarrow = stack('dg-rn3', [
   ...[...dnaRead].reverse().map((st) => ({ ...st, text: st.text.replace('|', ' ') })),
 ]);
 
-// Wider simple TULIP for the research card (same content as the home card's diagram).
-const tulipResearch = wide(
-  150,
-  `${marker('dg-r4')}
-${row('dg-r4', 34, 64, 220, 46, [
-  { label: 'INPUT', text: 'Single-camera|video' },
-  { label: 'MODEL', text: '3D motion|analysis', cls: 'ac' },
-  { label: 'OUTPUT', text: 'Motor|assessment', cls: 'ao' },
-])}
-${label(3, 430, 132, "PARKINSON'S DISEASE · PAPER IN PREPARATION", 'middle')}`,
-);
-
 export interface Diagram {
   svg: string;
   /** Text alternative for the whole figure. */
@@ -301,11 +291,8 @@ export const diagrams: Record<string, Diagram> = {
     svg: tulip + tulipNarrow,
     alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
   },
-  // Research page: the same simple TULIP diagram, laid out for the full card width.
-  'monocular-3d-parkinsons': {
-    svg: tulipResearch + tulipNarrow,
-    alt: 'Flow: a single-camera video goes into a 3D motion analysis model, which produces a motor assessment for Parkinson’s disease.',
-  },
+  // Research page: Het's full TULIP pipeline (the home card keeps the simple diagram).
+  'monocular-3d-parkinsons': tulipPipeline,
   tokenforge: {
     svg: tokenforge + tokenforgeNarrow,
     alt: 'Loop: six agents rewrite a small language model kernel, a benchmark scores each rewrite, and results go to MongoDB Atlas vector memory that the agents consult on later runs.',
