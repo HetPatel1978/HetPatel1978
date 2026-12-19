@@ -13,7 +13,6 @@ export async function expectNoA11yViolations(page: Page) {
   expect(summary).toEqual([]);
 }
 
-export const DARK_BG = 'rgb(16, 20, 24)';
 export const LIGHT_BG = 'rgb(255, 255, 255)';
 
 export async function bodyBg(page: Page) {

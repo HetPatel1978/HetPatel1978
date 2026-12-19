@@ -1,8 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import portrait from '../assets/portrait.jpg';
 import { site } from '../data/site';
 ---
 
@@ -15,7 +13,8 @@ import { site } from '../data/site';
       title="About"
       intro="AI/ML engineer and graduate student in Artificial Intelligence at Penn State Great Valley."
     />
-    <div class="layout reveal">
+    <!-- The portrait is in the profile column (Base.astro), so the text takes the full width. -->
+    <div class="layout">
       <div class="bio">
         <p>
           I like the part of AI that comes after the demo: making a system reliable enough that
@@ -47,58 +46,25 @@ import { site } from '../data/site';
           </a>
         </p>
       </div>
-      <figure class="frame portrait">
-        <Image
-          src={portrait}
-          alt="Portrait of Het Patel"
-          widths={[240, 480, 720]}
-          sizes="(max-width: 860px) 224px, 352px"
-          loading="eager"
-        />
-      </figure>
     </div>
   </div>
 </Base>
 
 <style>
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 42rem) minmax(0, 22rem);
-    justify-content: space-between;
-    gap: var(--space-7) var(--space-9);
-    align-items: start;
+  .bio {
+    max-width: 44rem;
   }
   .bio p {
-    margin: 0 0 var(--space-5);
-    font-size: var(--text-lg);
-    line-height: 1.65;
-  }
-  .bio p:first-child {
-    font-size: clamp(var(--text-xl), 1.8vw, var(--text-2xl));
-    line-height: 1.45;
-    letter-spacing: -0.01em;
+    margin: 0 0 var(--space-4);
   }
   .bio .status-line {
-    margin: var(--space-6) 0 0;
+    margin: var(--space-5) 0 0;
     font-size: var(--text-sm);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin: var(--space-5) 0 0 !important;
-  }
-  .portrait {
-    width: 100%;
-    max-width: 22rem;
-  }
-  @media (max-width: 860px) {
-    .layout {
-      grid-template-columns: 1fr;
-    }
-    .portrait {
-      grid-row: 1;
-      max-width: 14rem;
-    }
+    margin: var(--space-4) 0 0 !important;
   }
 </style>

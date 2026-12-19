@@ -61,7 +61,10 @@ test('experience lists 4 roles with current role first, plus education and honor
 
 test('about has the bio, an optimized portrait with alt text, and the résumé', async ({ page }) => {
   await page.goto('/about');
-  const img = page.getByRole('img', { name: 'Portrait of Het Patel' });
+  // The portrait lives in the profile column on every page (Base.astro).
+  const img = page.getByRole('complementary', { name: 'Profile' }).getByRole('img', {
+    name: 'Portrait of Het A Patel',
+  });
   await expect(img).toBeVisible();
   expect(await img.getAttribute('src')).toMatch(/\.(webp|avif)/);
   expect(await img.getAttribute('width')).toBeTruthy();

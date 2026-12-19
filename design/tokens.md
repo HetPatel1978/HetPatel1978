@@ -1,3 +1,33 @@
+# Design tokens: "Academic", approved 2026-12-18
+
+Source of truth for `src/styles/global.css`. Replaces "Encyclopedia" (same day, below).
+Layout after rishichaitanya.com; writing after karpathy.ai. Light only: no dark theme and no
+theme toggle on any device (Het, 2026-12-18).
+
+Layout: a top bar (cap and name left; pages and Résumé right; Menu below 900px). Then two
+columns, max 1000px: a sticky profile column (round 190px portrait, name, "M.S. in AI @ Penn
+State", icon links for location, email, résumé, LinkedIn, GitHub, Medium) and the main column.
+On phones the profile shrinks to a row above the page. A light grey footer band.
+
+Home, in order: a first-person bio and an open-to-work line with email and résumé, then
+News (dated bullets), Experience & Education (a karpathy.ai-style year timeline, written as
+"I was…"), Projects and Publications (bold title, body, italic meta, [bracketed] links),
+Honors & Awards, Writing.
+
+| Token | Value |
+| --- | --- |
+| --bg | #ffffff |
+| --surface (footer, boxes) | #f6f7f8 |
+| --line / --line-strong | #e3e5e8 / #c9cdd2 |
+| --fg / --muted | #111111 / #555b61 |
+| --accent (links) | #1a66d2 |
+| --ok (current role dot, status) | #0f7a3d |
+
+Type: system sans everywhere, 17px body, bold headings (h2 1.3rem over a thin rule). Links are
+blue, underlined inside sentences.
+
+---
+
 # Design tokens: "Encyclopedia", approved 2026-12-18
 
 Source of truth for `src/styles/global.css`. Replaces "Calm demos" (kept below for history).

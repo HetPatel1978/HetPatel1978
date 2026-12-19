@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
+import { Image } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { nav, site, isCurrent } from '../data/site';
+import portrait from '../assets/portrait.jpg';
+import { education, site } from '../data/site';
 
 interface Props {
   /** Page title; omitted on home, where the site name + role is used. */
@@ -12,8 +14,41 @@ interface Props {
 
 const { title, description = `${site.name}, ${site.role}. ${site.focus}. ${site.availability}.` } =
   Astro.props;
-const path = Astro.url.pathname;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const penn = education[0];
+
+// Profile links in the left column, each with a small line icon (paths in a 24px box).
+const profile = [
+  {
+    label: penn.location,
+    icon: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  },
+  {
+    label: 'Email',
+    href: `mailto:${site.email}`,
+    icon: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',
+  },
+  {
+    label: 'Résumé (PDF)',
+    href: site.resume,
+    icon: 'M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.5 12h6M9.5 15.5h6',
+  },
+  {
+    label: 'LinkedIn',
+    href: site.links.linkedin,
+    icon: 'M4.5 4.5h15v15h-15zM8.5 10.5v5M8.5 8v.01M11.5 15.5v-5M11.5 12.5c0-1.5 1-2 2-2s2 .5 2 2v3',
+  },
+  {
+    label: 'GitHub',
+    href: site.links.github,
+    icon: 'M9 18.5c-3.5 1-3.5-1.5-5-2M15 21v-3.2a2.8 2.8 0 0 0-.8-2.2c2.6-.3 5.3-1.3 5.3-5.8a4.5 4.5 0 0 0-1.2-3.1 4.2 4.2 0 0 0-.1-3.1s-1-.3-3.2 1.2a11 11 0 0 0-5.8 0C7 2.3 6 2.6 6 2.6a4.2 4.2 0 0 0-.1 3.1 4.5 4.5 0 0 0-1.2 3.1c0 4.5 2.7 5.5 5.3 5.8a2.8 2.8 0 0 0-.8 2.2V21',
+  },
+  {
+    label: 'Medium',
+    href: site.links.medium,
+    icon: 'M5 18.5h14M6.5 15l8.8-8.8a1.8 1.8 0 0 1 2.5 2.5L9 17.5l-3.5 1Z',
+  },
+];
 ---
 
 <!doctype html>
@@ -23,18 +58,12 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
+    <!-- Light only, on every device (Het, 2026-12-18). -->
+    <meta name="color-scheme" content="light only" />
     <!-- ?v=cap: a new URL so browsers drop the cached terminal icon. Bump it when the icon changes. -->
     <link rel="icon" href="/favicon.svg?v=cap" type="image/svg+xml" />
-    <!-- Before first paint (JS only): apply a saved theme, and mark html.js so scroll reveals
-         start hidden. Without JS the OS theme applies and everything is simply visible. -->
+    <!-- Diagrams draw in once scrolled into view, only when JS runs (html.js). -->
     <script is:inline>
-      try {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-      } catch {
-        /* storage blocked: keep the OS setting */
-      }
       if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
     </script>
   </head>
@@ -44,109 +73,145 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     </a>
     <Header />
     <div class="wrap page">
-      <!-- Left menu, as in an encyclopedia: site pages, then the recruiter shortcuts. On phones
-           it is hidden and the header's Menu carries the same links. -->
-      <aside class="side">
-        <nav aria-label="Primary">
-          <p class="side-h" aria-hidden="true">
-            Navigation
+      <!-- Profile column, as on an academic homepage: photo, name, then how to reach Het. -->
+      <aside class="profile" aria-label="Profile">
+        <Image
+          class="photo"
+          src={portrait}
+          alt={`Portrait of ${site.name}`}
+          width={190}
+          height={190}
+          widths={[96, 190, 380]}
+          sizes="(max-width: 899px) 96px, 190px"
+          loading="eager"
+        />
+        <div class="who">
+          <p class="p-name">{site.name}</p>
+          <p class="p-role">
+            M.S. in AI @ <a href="https://www.psu.edu/">Penn State</a>
           </p>
-          <ul>
-            {nav.map((item) => (
+          <ul class="p-links">
+            {profile.map((p) => (
               <li>
-                <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
-                  {item.label}
-                </a>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={p.icon} />
+                </svg>
+                {p.href ? <a href={p.href}>{p.label}</a> : <span>{p.label}</span>}
               </li>
             ))}
-            <li>
-              <a href={site.resume}>Résumé</a>
-            </li>
           </ul>
-        </nav>
-        <nav aria-label="For recruiters">
-          <p class="side-h" aria-hidden="true">
-            For recruiters
-          </p>
-          <ul>
-            <li>
-              <a href={site.resume}>Download résumé</a>
-            </li>
-            <li>
-              <a href={`mailto:${site.email}`}>Email Het</a>
-            </li>
-            <li>
-              <a href={site.links.linkedin}>LinkedIn profile</a>
-            </li>
-            <li>
-              <a href={site.links.github}>GitHub</a>
-            </li>
-          </ul>
-        </nav>
+        </div>
       </aside>
-      <div class="col">
-        <main id="main" tabindex="-1">
-          <slot />
-        </main>
-        <Footer />
-      </div>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
     </div>
+    <Footer />
   </body>
 </html>
 
 <style>
   .page {
     display: grid;
-    grid-template-columns: 10.5rem minmax(0, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: 3.5rem;
     flex: 1;
+    max-width: 1000px;
+    padding-top: var(--space-6);
   }
-  .side {
-    padding-top: var(--space-5);
-    font-size: var(--text-sm);
-  }
-  .side-h {
-    margin: 0 0 var(--space-2);
-    padding-bottom: var(--space-1);
-    border-bottom: 1px solid var(--line);
-    font: 400 var(--text-xs) / 1.4 var(--sans);
-    color: var(--muted);
-  }
-  .side ul {
-    list-style: none;
-    margin: 0 0 var(--space-5);
-    padding: 0;
-  }
-  .side li {
-    padding: 0.15rem 0;
-  }
-  .side a[aria-current='page'] {
-    color: var(--fg);
-    font-weight: 700;
-  }
-  /* Pages wrap their content in .wrap; inside the article column it needs no second gutter. */
-  .col :global(.wrap) {
+  /* Pages wrap their content in .wrap; inside the main column it needs no second gutter. */
+  main :global(.wrap) {
     max-width: none;
     padding-inline: 0;
   }
-  .col {
+  main {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
   }
+  .profile {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+    font-size: var(--text-sm);
+  }
+  .profile :global(.photo) {
+    display: block;
+    width: 11.9rem;
+    height: 11.9rem;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: var(--space-4);
+  }
+  .p-name {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .p-role {
+    margin: 0.1rem 0 var(--space-3);
+  }
+  .p-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .p-links li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.9rem;
+  }
+  .p-links svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .p-links a {
+    color: var(--fg);
+  }
+  .p-links a:hover {
+    color: var(--accent);
+  }
+  /* Phones and small tablets: the profile shrinks to a row above the page. */
   @media (max-width: 899px) {
     .page {
       display: block;
+      padding-top: var(--space-4);
     }
-    .side {
-      display: none;
+    .profile {
+      position: static;
+      display: flex;
+      gap: var(--space-4);
+      align-items: flex-start;
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-2);
+      border-bottom: 1px solid var(--line);
+    }
+    .profile :global(.photo) {
+      width: 6rem;
+      height: 6rem;
+      margin: 0;
+    }
+    .p-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+    }
+    .p-links li:first-child {
+      flex-basis: 100%;
+    }
+    .p-links li {
+      min-height: 44px;
     }
   }
 </style>
 
 <script>
-  // Scroll reveal: add .in once an element's top passes 90% of the viewport, and tell it with an 'enter' event so
-  // demos can play once. Elements opt in with .reveal (fade and rise) or [data-enter] (event only).
+  // Diagrams play once when scrolled into view: [data-enter] gets .in and an 'enter' event.
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -158,5 +223,5 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     },
     { threshold: 0, rootMargin: '0px 0px -10% 0px' },
   );
-  document.querySelectorAll('.reveal, [data-enter]').forEach((el) => io.observe(el));
+  document.querySelectorAll('[data-enter]').forEach((el) => io.observe(el));
 </script>

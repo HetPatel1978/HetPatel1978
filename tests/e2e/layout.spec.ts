@@ -1,19 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { DARK_BG, LIGHT_BG, bodyBg, expectNoA11yViolations, isMobile } from './helpers';
+import { LIGHT_BG, bodyBg, expectNoA11yViolations, isMobile } from './helpers';
 
 const NAV = ['Home', 'About', 'Experience', 'Projects', 'Research', 'Writing', 'Contact'];
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const scheme of ['dark', 'light'] as const) {
-    test(`theme follows OS ${scheme} setting and toggle is hidden`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto('/');
-      expect(await bodyBg(page)).toBe(scheme === 'dark' ? DARK_BG : LIGHT_BG);
-      await expect(page.locator('[data-theme-toggle]')).toBeHidden();
-    });
-  }
+  // Light only, on every device (Het, 2026-12-18): no dark theme and no theme toggle.
+  test('stays light when the OS is in dark mode, with no theme toggle', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    expect(await bodyBg(page)).toBe(LIGHT_BG);
+    await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+  });
 
   test('primary navigation reaches every section', async ({ page }) => {
     await page.goto('/');
@@ -35,26 +34,11 @@ test.describe('without JavaScript', () => {
 });
 
 test.describe('with JavaScript', () => {
-  test('theme toggle overrides the OS setting and persists across reloads', async ({ page }) => {
+  test('stays light with JavaScript on and the OS in dark mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    const toggle = page.locator('[data-theme-toggle]');
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveText('Theme: auto');
-
-    await toggle.click(); // → dark
-    await toggle.click(); // → light
-    await expect(toggle).toHaveText('Theme: light');
     expect(await bodyBg(page)).toBe(LIGHT_BG);
-
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    expect(await bodyBg(page)).toBe(LIGHT_BG);
-    await expect(toggle).toHaveText('Theme: light');
-
-    await toggle.click(); // → auto: back to the OS setting
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
-    expect(await bodyBg(page)).toBe(DARK_BG);
   });
 
   test('skip link is the first tab stop and moves focus to main', async ({ page, browserName }) => {

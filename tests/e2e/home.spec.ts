@@ -1,108 +1,100 @@
 import { expect, test } from '@playwright/test';
 
-// Home is an encyclopedia-style article (design/wiki/home.html, approved 2026-12-18).
+// Home: an academic-homepage layout (after rishichaitanya.com), written in first person with a
+// year-by-year timeline (after karpathy.ai). Het, 2026-12-18.
 
-test('article: title, hiring note, lead and the résumé one click away', async ({ page }) => {
+test('profile column: portrait, name, Penn State and every way to reach Het', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Het A Patel');
-  await expect(page.getByText('From hetapatel.com, the portfolio of Het A Patel')).toBeVisible();
-  const hat = page.locator('.hat');
-  await expect(hat).toContainText('Hiring for an AI/ML role?');
-  await expect(hat.getByRole('link', { name: 'Download the résumé (PDF)' })).toHaveAttribute(
-    'href',
-    '/resume.pdf',
-  );
-  await expect(hat.getByRole('link', { name: 'email Het' })).toHaveAttribute(
-    'href',
-    'mailto:hetp2030@gmail.com',
-  );
-  await expect(page.locator('main')).toContainText('is an AI/ML engineer who builds agents');
-  // The header résumé button is on every screen size.
-  await expect(page.locator('header').getByRole('link', { name: /Résumé/ })).toHaveAttribute(
-    'href',
-    '/resume.pdf',
-  );
-});
-
-test('infobox: portrait with alt text, open-to-work status, contact links and résumé', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const box = page.getByRole('complementary', { name: 'Het A Patel' });
-  await expect(box.getByRole('img', { name: 'Portrait of Het A Patel' })).toBeVisible();
-  await expect(box).toContainText('Open to work');
-  await expect(box).toContainText('Open to full-time AI/ML Engineer roles from January 2027');
+  const profile = page.getByRole('complementary', { name: 'Profile' });
+  await expect(profile.getByRole('img', { name: 'Portrait of Het A Patel' })).toBeVisible();
+  await expect(profile).toContainText('Het A Patel');
+  await expect(profile).toContainText('M.S. in AI @ Penn State');
   for (const [name, href] of [
-    ['hetp2030@gmail.com', 'mailto:hetp2030@gmail.com'],
-    ['in/hetpatel093', 'https://www.linkedin.com/in/hetpatel093'],
-    ['HetPatel1978', 'https://github.com/HetPatel1978'],
-    ['Download résumé (PDF)', '/resume.pdf'],
+    ['Email', 'mailto:hetp2030@gmail.com'],
+    ['Résumé (PDF)', '/resume.pdf'],
+    ['LinkedIn', 'https://www.linkedin.com/in/hetpatel093'],
+    ['GitHub', 'https://github.com/HetPatel1978'],
+    ['Medium', 'https://medium.com/@hetp2030'],
   ]) {
-    await expect(box.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    await expect(profile.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   }
 });
 
-test('contents box links to every section in order', async ({ page }) => {
+test('first-person bio with the open-to-work line, email and résumé', async ({ page }) => {
   await page.goto('/');
-  const toc = page.getByRole('navigation', { name: 'Contents' });
-  const ids = await toc
-    .getByRole('link')
-    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(ids).toEqual(['#career', '#projects', '#research', '#honors', '#writing', '#contact']);
-  for (const id of ids) await expect(page.locator(id!)).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Het A Patel');
+  const bio = page.locator('.bio');
+  await expect(bio).toContainText("Hi, I'm Het!");
+  await expect(bio).toContainText('full-time AI/ML Engineer roles from January 2027');
+  await expect(bio.getByRole('link', { name: 'hetp2030@gmail.com' })).toHaveAttribute(
+    'href',
+    'mailto:hetp2030@gmail.com',
+  );
+  await expect(bio.getByRole('link', { name: 'résumé (PDF)' })).toHaveAttribute(
+    'href',
+    '/resume.pdf',
+  );
 });
 
-test('career timeline: current role first, all four roles and both degrees', async ({ page }) => {
+test('sections in order: News, Experience & Education, Projects, Publications, Honors, Writing', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'News',
+    'Experience & Education',
+    'Projects',
+    'Publications',
+    'Honors & Awards',
+    'Writing',
+  ]);
+});
+
+test('timeline: current role first, then every role and both degrees', async ({ page }) => {
   await page.goto('/');
   const items = page.locator('.tl > li');
   await expect(items).toHaveCount(6);
-  await expect(items.first()).toContainText('Think Lab, Penn State');
   await expect(items.first()).toHaveClass(/now/);
-  for (const org of [
-    'TrueFlag AI',
-    'VMukti Solutions',
-    'ISRO',
-    'The Pennsylvania State University',
-    'Indus University',
-  ]) {
+  await expect(items.first()).toContainText("Penn State's Think Lab");
+  for (const org of ['TrueFlag AI', 'VMukti Solutions', 'ISRO', 'Pennsylvania State', 'Indus']) {
     await expect(page.locator('.tl')).toContainText(org);
   }
 });
 
-test('selected projects: six rows including the three featured, TULIP without a code link', async ({
-  page,
-}) => {
+test('projects: all 8, featured first, TULIP without a code link', async ({ page }) => {
   await page.goto('/');
-  const rows = page.locator('#projects ~ table tbody tr');
-  await expect(rows).toHaveCount(6);
-  for (const title of ['NHTSA Defect Signal Agent', 'TULIP monocular pipeline', 'TokenForge']) {
-    await expect(rows.filter({ hasText: title })).toHaveCount(1);
-  }
-  await expect(rows.filter({ hasText: 'NHTSA' })).toContainText('In progress');
-  const tulip = rows.filter({ hasText: 'TULIP' });
-  await expect(tulip.getByRole('link', { name: 'Code' })).toHaveCount(0);
+  const items = page.getByRole('region', { name: 'Projects' }).locator('.entries > li');
+  await expect(items).toHaveCount(8);
+  await expect(items.locator('.e-title')).toContainText([
+    'NHTSA Defect Signal Agent',
+    'TULIP monocular pipeline',
+    'TokenForge',
+  ]);
+  await expect(items.first()).toContainText('in progress');
+  const tulip = items.filter({ hasText: 'TULIP' });
+  await expect(tulip.getByRole('link', { name: '[Code]' })).toHaveCount(0);
   await expect(tulip.getByRole('link', { name: /See the full pipeline/ })).toHaveAttribute(
     'href',
     '/research#monocular-3d-parkinsons-figure',
   );
-  await expect(page.getByRole('link', { name: 'All 8 projects →' })).toHaveAttribute(
-    'href',
-    '/projects',
-  );
 });
 
-test('publications: four entries with Het in bold and no preliminary results', async ({ page }) => {
+test('publications: four entries, Het in bold, details links, no preliminary results', async ({
+  page,
+}) => {
   await page.goto('/');
-  const pubs = page.locator('.pubs > li');
-  await expect(pubs).toHaveCount(4);
-  await expect(pubs.locator('strong', { hasText: 'H. Patel' })).toHaveCount(4);
-  await expect(page.locator('.pubs')).not.toContainText(/50%|31%/);
+  const region = page.getByRole('region', { name: 'Publications' });
+  const items = region.locator('.entries > li');
+  await expect(items).toHaveCount(4);
+  await expect(items.locator('strong', { hasText: 'H. Patel' })).toHaveCount(4);
+  await expect(region.getByRole('link', { name: '[Details]' })).toHaveCount(4);
+  await expect(region).not.toContainText(/50%|31%/);
 });
 
 test('latest writing shows 3 posts with dates', async ({ page }) => {
   await page.goto('/');
   const section = page.getByRole('region', { name: 'Writing' });
-  await expect(section.locator('ul.b > li')).toHaveCount(3);
+  await expect(section.locator('ul.news > li')).toHaveCount(3);
   await expect(section.locator('time[datetime]')).toHaveCount(3);
 });
 
@@ -114,17 +106,6 @@ test.describe('on a small phone', () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-  });
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-  test('the whole article is static content', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('.tl > li')).toHaveCount(6);
-    await expect(page.locator('.pubs > li')).toHaveCount(4);
-    // The copy button needs JS, so it stays hidden; the email link is still there.
-    await expect(page.locator('.infobox button.copy')).toBeHidden();
   });
 });
 

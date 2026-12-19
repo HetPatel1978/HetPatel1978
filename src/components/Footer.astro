@@ -1,55 +1,57 @@
 ---
 import { site } from '../data/site';
 
-const built = new Date();
-const year = built.getFullYear();
-const edited = built.toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'America/New_York',
-});
+const year = new Date().getFullYear();
 ---
 
-<!-- Encyclopedia-style footer: when the page was last built, then the contact links. -->
 <footer class="site-footer">
-  <p>
-    This page was last edited on <time datetime={built.toISOString().slice(0, 10)}>{edited}</time>.
-  </p>
-  <nav aria-label="Footer">
-    <ul>
-      <li>
-        © {year} {site.name}
-      </li>
-      <li>
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-      </li>
-      <li>
-        <a href={site.links.github}>GitHub</a>
-      </li>
-      <li>
-        <a href={site.links.linkedin}>LinkedIn</a>
-      </li>
-      <li>
-        <a href={site.links.medium}>Medium</a>
-      </li>
-      <li>
-        <a href={site.resume}>Résumé</a>
-      </li>
-    </ul>
-  </nav>
+  <div class="wrap row">
+    <p>
+      © {year} {site.name}
+    </p>
+    <nav aria-label="Footer">
+      <ul>
+        <li>
+          <a href="/">Home</a>
+        </li>
+        <li>
+          <a href={site.resume}>Résumé</a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`}>Email</a>
+        </li>
+        <li>
+          <a href={site.links.github}>GitHub</a>
+        </li>
+        <li>
+          <a href={site.links.linkedin}>LinkedIn</a>
+        </li>
+        <li>
+          <a href={site.links.medium}>Medium</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: var(--space-7);
-    padding: var(--space-3) 0 var(--space-6);
+    margin-top: var(--space-8);
+    background: var(--surface);
     border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 var(--space-5);
+    max-width: 1000px;
+    padding-block: var(--space-4);
   }
   p {
-    margin: 0 0 var(--space-1);
+    margin: 0;
   }
   ul {
     list-style: none;
@@ -57,7 +59,6 @@ const edited = built.toLocaleDateString('en-GB', {
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 0 var(--space-4);
   }
   a {
