@@ -203,6 +203,10 @@ const latest = posts.slice(0, 3);
         </li>
       ))}
     </ul>
+    <p class="service">
+      <b>Reviewing.</b> I plan to review for NeurIPS 2027, starting with its review period in May
+      2027, and for the top ML conferences after it.
+    </p>
   </section>
 
   <section aria-labelledby="honors">
@@ -244,11 +248,12 @@ const latest = posts.slice(0, 3);
   .open {
     margin-top: var(--space-4) !important;
   }
+  /* Generous air between sections so each one reads as its own block. */
   section {
-    margin-top: var(--space-6);
+    margin-top: var(--space-8);
   }
   h2 {
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--space-5);
     padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--line);
     font-size: 1.3rem;
@@ -271,7 +276,7 @@ const latest = posts.slice(0, 3);
     padding-left: 1.2rem;
   }
   .news li {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 var(--space-3);
   }
   .d {
     color: var(--muted);
@@ -297,7 +302,7 @@ const latest = posts.slice(0, 3);
   .tl p {
     position: relative;
     margin: 0;
-    padding: 0 0 var(--space-4) var(--space-5);
+    padding: 0 0 var(--space-5) var(--space-5);
     border-left: 2px solid var(--line);
   }
   .tl p::before {
@@ -325,7 +330,7 @@ const latest = posts.slice(0, 3);
     padding: 0;
   }
   .entries li {
-    padding: var(--space-3) 0;
+    padding: var(--space-4) 0;
     border-bottom: 1px solid var(--line);
   }
   .entries li:first-child {
@@ -370,7 +375,16 @@ const latest = posts.slice(0, 3);
   .lead-in {
     margin: 0 0 var(--space-2);
   }
+  .service {
+    margin: var(--space-5) 0 0;
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+  }
   @media (max-width: 899px) {
+    section {
+      margin-top: var(--space-7);
+    }
     .tl li {
       grid-template-columns: 3.6rem 1fr;
     }
