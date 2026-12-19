@@ -1,5 +1,16 @@
 [
   {
+    "title": "Beyond 3D: How CROSSBOW Could Transform Healthcare, Robotics, and Computer Vision",
+    "url": "https://medium.com/@hetp2030/beyond-3d-how-crossbow-could-transform-healthcare-robotics-and-computer-vision-775dcee3b415",
+    "date": "2026-12-16T16:03:22.000Z",
+    "excerpt": "Exploring 4D reconstruction, its potential in healthcare and robotics, and how researchers achieved better results with 95% fewer trainable parameters. Het Patel | Beyond the Hype | 5 min read…",
+    "tags": [
+      "artificial intelligence",
+      "robotics",
+      "deep learning"
+    ]
+  },
+  {
     "title": "I Built a RAG System That Never Hallucinate — Here’s the Exact Architecture",
     "url": "https://pub.towardsai.net/i-built-a-rag-system-that-never-hallucinate-heres-the-exact-architecture-999bae7fafe8",
     "date": "2026-06-01T22:01:01.000Z",
@@ -89,16 +100,5 @@
     "date": "2025-01-13T13:00:12.000Z",
     "excerpt": "The field of Optical Character Recognition (OCR) has transformed our interaction with printed materials. From digitizing historical newspapers to streamlining data entry, OCR plays a crucial role in…",
     "tags": []
-  },
-  {
-    "title": "Efficient image retrieval using CNN",
-    "url": "https://medium.com/@hetp2030/in-the-realm-of-computer-vision-efficient-image-retrieval-stands-as-a-cornerstone-for-various-67a8c0d2c8fa",
-    "date": "2024-12-31T05:47:40.000Z",
-    "excerpt": "Efficient Image Retrieval Using Convolutional Neural Networks and Dimensionality Reduction Techniques. In the realm of computer vision, efficient image retrieval stands as a cornerstone for various…",
-    "tags": [
-      "announcements",
-      "image classification",
-      "artificial intelligence"
-    ]
   }
 ]

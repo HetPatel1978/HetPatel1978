@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { nav, site, isCurrent } from '../data/site';
 
 interface Props {
   /** Page title; omitted on home, where the site name + role is used. */
@@ -12,6 +12,7 @@ interface Props {
 
 const { title, description = `${site.name}, ${site.role}. ${site.focus}. ${site.availability}.` } =
   Astro.props;
+const path = Astro.url.pathname;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
 ---
 
@@ -25,27 +26,6 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
     <meta name="color-scheme" content="light dark" />
     <!-- ?v=cap: a new URL so browsers drop the cached terminal icon. Bump it when the icon changes. -->
     <link rel="icon" href="/favicon.svg?v=cap" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="/fonts/geist-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/bricolage-grotesque-latin-720.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/instrument-serif-latin-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <!-- Before first paint (JS only): apply a saved theme, and mark html.js so scroll reveals
          start hidden. Without JS the OS theme applies and everything is simply visible. -->
     <script is:inline>
@@ -63,12 +43,106 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.r
       Skip to content
     </a>
     <Header />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <Footer />
+    <div class="wrap page">
+      <!-- Left menu, as in an encyclopedia: site pages, then the recruiter shortcuts. On phones
+           it is hidden and the header's Menu carries the same links. -->
+      <aside class="side">
+        <nav aria-label="Primary">
+          <p class="side-h" aria-hidden="true">
+            Navigation
+          </p>
+          <ul>
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={site.resume}>Résumé</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="For recruiters">
+          <p class="side-h" aria-hidden="true">
+            For recruiters
+          </p>
+          <ul>
+            <li>
+              <a href={site.resume}>Download résumé</a>
+            </li>
+            <li>
+              <a href={`mailto:${site.email}`}>Email Het</a>
+            </li>
+            <li>
+              <a href={site.links.linkedin}>LinkedIn profile</a>
+            </li>
+            <li>
+              <a href={site.links.github}>GitHub</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+      <div class="col">
+        <main id="main" tabindex="-1">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
   </body>
 </html>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: var(--space-6);
+    flex: 1;
+  }
+  .side {
+    padding-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+  .side-h {
+    margin: 0 0 var(--space-2);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--line);
+    font: 400 var(--text-xs) / 1.4 var(--sans);
+    color: var(--muted);
+  }
+  .side ul {
+    list-style: none;
+    margin: 0 0 var(--space-5);
+    padding: 0;
+  }
+  .side li {
+    padding: 0.15rem 0;
+  }
+  .side a[aria-current='page'] {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  /* Pages wrap their content in .wrap; inside the article column it needs no second gutter. */
+  .col :global(.wrap) {
+    max-width: none;
+    padding-inline: 0;
+  }
+  .col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-width: 899px) {
+    .page {
+      display: block;
+    }
+    .side {
+      display: none;
+    }
+  }
+</style>
 
 <script>
   // Scroll reveal: add .in once an element's top passes 90% of the viewport, and tell it with an 'enter' event so

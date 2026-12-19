@@ -1,3 +1,31 @@
+# Design tokens: "Encyclopedia", approved 2026-12-18
+
+Source of truth for `src/styles/global.css`. Replaces "Calm demos" (kept below for history).
+Reference mockup: `design/wiki/home.html`. Influences: an encyclopedia article layout and
+karpathy.ai (timeline, publication entries). No third-party logos, names or wordmarks.
+
+Direction: the home page reads as an article about Het. Serif page titles and section headings
+over a thin rule, system sans body text, plain blue links (underlined inside sentences), a
+right-hand infobox with the portrait and contact links, a contents box, a career timeline and
+citation-style publications. A top bar keeps the résumé, email, LinkedIn and GitHub one click
+away on every page; a left menu lists the pages (folded into Menu below 900px).
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| --bg | #ffffff | #101418 |
+| --surface (boxes) | #f8f9fa | #1b1f23 |
+| --box-head | #eaecf0 | #27292d |
+| --line / --line-strong | #c8ccd1 / #a2a9b1 | #3a3f44 / #54595d |
+| --fg / --muted | #202122 / #54595d | #eaecf0 / #a2a9b1 |
+| --accent (links, main button) | #3366cc | #88a3e8 |
+| --ok (open to work, venues) | #0f7a63 | #4fbf9f |
+
+Type: `--serif` Linux Libertine / Georgia for h1 and h2 (weight 400); `--sans` system UI for
+everything else. No web fonts are loaded except Geist Mono for small code-like labels.
+Corners are 2px; no shadows; no scroll reveals.
+
+---
+
 # Design tokens: "Calm demos" (home mockup 7), approved 2026-12-14
 
 Source of truth for `src/styles/global.css`. Replaces Mockup A ("Terminal session").

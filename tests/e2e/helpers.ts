@@ -13,7 +13,7 @@ export async function expectNoA11yViolations(page: Page) {
   expect(summary).toEqual([]);
 }
 
-export const DARK_BG = 'rgb(14, 14, 16)';
+export const DARK_BG = 'rgb(16, 20, 24)';
 export const LIGHT_BG = 'rgb(255, 255, 255)';
 
 export async function bodyBg(page: Page) {
@@ -21,8 +21,8 @@ export async function bodyBg(page: Page) {
 }
 
 export function isMobile(page: Page) {
-  // Below 1180px the pill nav folds into the Menu disclosure (Header.astro).
-  return (page.viewportSize()?.width ?? 1280) < 1180;
+  // Below 900px the left menu folds into the Menu disclosure (Base.astro, Header.astro).
+  return (page.viewportSize()?.width ?? 1280) < 900;
 }
 
 /**

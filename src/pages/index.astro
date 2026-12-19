@@ -1,93 +1,617 @@
 ---
+// Home: an encyclopedia-style article about Het (design/wiki/home.html, approved 2026-12-18).
+// Every fact comes from the content collections and site.ts; nothing is written here twice.
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import Stats from '../components/home/Stats.astro';
-import FeaturedProject from '../components/home/FeaturedProject.astro';
-import PostList from '../components/PostList.astro';
-import { featuredProjects } from '../lib/projects';
+import CopyButton from '../components/CopyButton.astro';
+import portrait from '../assets/portrait.jpg';
+import { education, site } from '../data/site';
+import { featuredProjects, sortProjects } from '../lib/projects';
+import { sortExperience, sortPublications } from '../lib/order';
+import { formatDay } from '../lib/dates';
 import { getPosts } from '../lib/posts';
 
-const featured = featuredProjects(await getCollection('projects'));
+const year = (ym: string) => ym.slice(0, 4);
+
+// Career and education on one timeline: current roles first, then by end month.
+const jobs = sortExperience(await getCollection('experience'));
+const timeline = [
+  ...jobs.map((j) => ({
+    key: j.data.end === 'present' ? '9999-99' : j.data.end,
+    when:
+      j.data.end === 'present'
+        ? `${year(j.data.start)} – now`
+        : year(j.data.start) === year(j.data.end)
+          ? year(j.data.end)
+          : `${year(j.data.start)} – ${year(j.data.end)}`,
+    title: j.data.org,
+    role: [j.data.role, j.data.note].filter(Boolean).join(', '),
+    text: j.data.bullets[0],
+    current: j.data.end === 'present',
+  })),
+  ...education.map((e) => ({
+    key: e.end,
+    when: year(e.end),
+    title: e.school,
+    role: `${e.degree}, ${e.detail.replace(/\.$/, '')}`,
+    text: undefined,
+    current: false,
+  })),
+].sort((a, b) => b.key.localeCompare(a.key));
+
+// Selected projects: the three featured ones plus the newest others, six in all, newest first.
+const all = await getCollection('projects');
+const featured = featuredProjects(all);
+const others = sortProjects(all).filter((p) => !featured.includes(p));
+const selected = sortProjects([...featured, ...others].slice(0, 6));
+
+const publications = sortPublications(await getCollection('publications'));
+const STATUS = { published: '', 'in-preparation': 'in preparation', internal: 'internal report' };
+
+const honors = (await getCollection('honors')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.text.localeCompare(b.data.text),
+);
+
 const { posts } = await getPosts();
 const latest = posts.slice(0, 3);
+const penn = education[0];
+
+const contents = [
+  ['career', 'Career and education'],
+  ['projects', 'Selected projects'],
+  ['research', 'Research and publications'],
+  ['honors', 'Honors and awards'],
+  ...(latest.length ? [['writing', 'Writing']] : []),
+  ['contact', 'Contact and external links'],
+];
 ---
 
 <Base>
-  <Hero />
+  <article class="article">
+    <h1 id="title">{site.name}</h1>
+    <p class="from">From hetapatel.com, the portfolio of {site.name}</p>
 
-  <Stats />
+    <p class="hat">
+      Hiring for an AI/ML role? <a href={site.resume}>Download the résumé (PDF)</a> or{' '}
+      <a href={`mailto:${site.email}`}>email Het</a>. Open to full-time roles from January 2027.
+    </p>
 
-  <section class="wrap band" aria-labelledby="featured">
-    <div class="band-head reveal">
-      <h2 id="featured" class="display">
-        Featured projects.
-      </h2>
-      <a class="more-link" href="/projects">
-        All projects <span aria-hidden="true">→</span>
-      </a>
-    </div>
-    <ol class="projects">
-      {featured.map((project, i) => (
-        <li class:list={['reveal', { wide: i === 0 }]} style={`--d:${i ? i - 1 : 0}`}>
-          <FeaturedProject project={project} wide={i === 0} />
-        </li>
-      ))}
-    </ol>
-  </section>
+    <p>
+      <b>{site.name}</b> is an AI/ML engineer who builds agents, LLM systems and computer vision for
+      high-stakes work. Patel is completing an M.S. in Artificial Intelligence at The Pennsylvania
+      State University (GPA 3.90) and is open to full-time AI/ML Engineer roles from January 2027.
+    </p>
 
-  {latest.length > 0 && (
-    <section class="wrap band" aria-labelledby="writing">
-      <div class="band-head reveal">
-        <h2 id="writing" class="display">
-          Latest writing.
-        </h2>
-        <a class="more-link" href="/writing">
-          All posts <span aria-hidden="true">→</span>
+    <aside class="infobox" aria-labelledby="ib-title">
+      <p class="ib-title" id="ib-title">
+        {site.name}
+      </p>
+      <Image
+        src={portrait}
+        alt={`Portrait of ${site.name}`}
+        width={216}
+        height={216}
+        widths={[216, 432]}
+        sizes="216px"
+        loading="eager"
+      />
+      <p class="ib-cap">{site.role}</p>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Status</th>
+            <td>
+              <span class="status-line">Open to work</span>
+              <br />
+              {site.availability}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Based in</th>
+            <td>{penn.location}</td>
+          </tr>
+          <tr>
+            <th scope="row">Education</th>
+            <td>
+              {education.map((e) => (
+                <span class="ib-line">
+                  {e.degree}, {e.school.replace('The Pennsylvania State University', 'Penn State')}{' '}
+                  ({year(e.end)})
+                </span>
+              ))}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Known for</th>
+            <td>Agents, LLM systems, RAG, computer vision</td>
+          </tr>
+          <tr>
+            <th scope="row">Current</th>
+            <td>
+              {jobs[0].data.role}, {jobs[0].data.org}
+            </td>
+          </tr>
+          <tr>
+            <th scope="col" colspan="2" class="ib-sec">
+              Contact
+            </th>
+          </tr>
+          <tr>
+            <th scope="row">Email</th>
+            <td>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">LinkedIn</th>
+            <td>
+              <a href={site.links.linkedin}>in/hetpatel093</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">GitHub</th>
+            <td>
+              <a href={site.links.github}>HetPatel1978</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Writing</th>
+            <td>
+              <a href={site.links.medium}>medium.com/@hetp2030</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="ib-hire">
+        <a class="btn btn-primary" href={site.resume}>
+          Download résumé (PDF)
         </a>
-      </div>
-      <PostList posts={latest} />
+        <CopyButton value={site.email} what="email address" />
+      </p>
+    </aside>
+
+    <p>
+      Patel was the AI lead and core system architect of <a href="#career">TrueFlag AI</a>, an
+      anti-money-laundering investigation platform, scaled real-time computer vision to 800+
+      concurrent live video feeds at <a href="#career">VMukti Solutions</a>, and researches
+      monocular 3D pose estimation for Parkinson's disease at Penn State's{' '}
+      <a href="#career">Think Lab</a>. Patel has three publications, two in journals, and won the
+      Best Use of MongoDB track at the c0mpiled-15 hackathon for <a href="#projects">TokenForge</a>.
+    </p>
+
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        {contents.map(([id, label]) => (
+          <li>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <section aria-labelledby="career">
+      <h2 id="career" class="display">
+        Career and education
+      </h2>
+      <ol class="tl">
+        {timeline.map((t) => (
+          <li class:list={{ now: t.current }}>
+            <span class="yr">{t.when}</span>
+            <div class="tl-d">
+              <p class="tl-h">
+                <b>{t.title}</b> · {t.role}
+              </p>
+              {t.text && <p>{t.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="more">
+        <a href="/experience">Full experience, education and honors →</a>
+      </p>
     </section>
-  )}
+
+    <section aria-labelledby="projects">
+      <h2 id="projects" class="display">
+        Selected projects
+      </h2>
+      <table class="wikitable">
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col">Project</th>
+            <th scope="col">What it is</th>
+            <th scope="col">Links</th>
+          </tr>
+        </thead>
+        <tbody>
+          {selected.map((p) => (
+            <tr>
+              <td>{year(p.data.date)}</td>
+              <td>
+                <b>{p.data.title}</b>
+                {p.data.status === 'in-progress' && <span class="pill">In progress</span>}
+              </td>
+              <td>
+                {p.data.summary}
+                {p.data.result && <span class="res"> {p.data.result}.</span>}
+                {p.data.context && <span class="ctx">{p.data.context}</span>}
+              </td>
+              <td>
+                {p.data.links.map((l) => (
+                  <a class="lk" href={l.href}>
+                    {l.label}
+                  </a>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="more">
+        <a href="/projects">All {all.length} projects →</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="research">
+      <h2 id="research" class="display">
+        Research and publications
+      </h2>
+      <ol class="pubs">
+        {publications.map((p) => (
+          <li class="pub">
+            <span class="pt">{p.data.title}</span>
+            <span class="pa">
+              {p.data.authors.map((a, i) => (
+                <>
+                  {i > 0 && ', '}
+                  {a === 'H. Patel' ? <strong>{a}</strong> : a}
+                </>
+              ))}
+            </span>
+            <span class="pv">
+              {[p.data.venue, STATUS[p.data.status], p.data.year].filter(Boolean).join(', ')}
+              {(p.data.doi || p.data.url) && (
+                <>
+                  {' · '}
+                  <a href={p.data.doi ? `https://doi.org/${p.data.doi}` : p.data.url}>
+                    {p.data.doi ? `doi:${p.data.doi}` : 'Paper'}
+                  </a>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="more">
+        <a href="/research">Abstracts and figures →</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="honors">
+      <h2 id="honors" class="display">
+        Honors and awards
+      </h2>
+      <ul class="b">
+        {honors.map((h) => (
+          <li>
+            {h.data.year}: {h.data.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {latest.length > 0 && (
+      <section aria-labelledby="writing">
+        <h2 id="writing" class="display">
+          Writing
+        </h2>
+        <ul class="b">
+          {latest.map((post) => (
+            <li>
+              <a href={post.url}>{post.title}</a>{' '}
+              <span class="when">
+                (<time datetime={post.date}>{formatDay(post.date)}</time>)
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="more">
+          <a href="/writing">All posts →</a>
+        </p>
+      </section>
+    )}
+
+    <section aria-labelledby="contact">
+      <h2 id="contact" class="display">
+        Contact and external links
+      </h2>
+      <ul class="b">
+        <li>
+          Email: <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          <a href={site.resume}>Résumé (PDF)</a>
+        </li>
+        <li>
+          <a href={site.links.linkedin}>LinkedIn</a> · <a href={site.links.github}>GitHub</a> ·{' '}
+          <a href={site.links.medium}>Medium</a>
+        </li>
+      </ul>
+    </section>
+  </article>
 </Base>
 
 <style>
-  .band {
-    padding-top: var(--section);
+  .article {
+    padding: var(--space-4) 0 0;
+    max-width: 62rem;
   }
-  /* Heading left, "All …" link on the right edge of the content. */
-  .band-head {
+  h1 {
+    font-size: 2.1rem;
+    line-height: 1.25;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .from {
+    margin: 0.35rem 0 0.9rem;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+  .hat {
+    margin: 0 0 1rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    font-style: italic;
+  }
+  /* Links inside sentences get a thin underline so they don't rely on color alone (WCAG 1.4.1). */
+  p > a:not(.btn),
+  .pv a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  }
+  .hat a {
+    font-style: normal;
+    font-weight: 700;
+  }
+  p {
+    margin: 0.5rem 0 0.8rem;
+  }
+  section h2 {
+    margin: 1.9rem 0 0.6rem;
+    clear: both;
+  }
+
+  /* Infobox: floats right on wide screens, sits under the lead sentence on phones. */
+  .infobox {
+    float: right;
+    clear: right;
+    width: 20rem;
+    margin: 0 0 1rem 1.5rem;
+    padding: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+  .ib-title {
+    margin: 0.2rem 0 0.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .infobox img {
+    display: block;
+    width: 13.5rem;
+    height: 13.5rem;
+    object-fit: cover;
+    margin: 0 auto 0.3rem;
+  }
+  .ib-cap {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--muted);
+  }
+  .infobox table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .infobox th,
+  .infobox td {
+    padding: 0.28rem 0.3rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .infobox th[scope='row'] {
+    width: 34%;
+  }
+  .ib-sec {
+    background: var(--box-head);
+    text-align: center !important;
+  }
+  .ib-line {
+    display: block;
+  }
+  .ib-hire {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-6);
-    margin-bottom: clamp(var(--space-7), 5vw, var(--space-8));
+    gap: var(--space-2);
+    justify-content: center;
+    margin: 0.6rem 0 0.2rem;
   }
-  .more-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-height: 44px;
-    margin-left: auto;
-    font-weight: 600;
-    font-size: var(--text-base);
-    text-decoration: none;
+
+  /* Contents box. */
+  .toc {
+    display: inline-block;
+    margin: 0.4rem 0 0.4rem;
+    padding: 0.5rem 1rem 0.6rem;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: var(--text-sm);
   }
-  .projects {
-    list-style: none;
+  .toc h2 {
+    margin: 0 0 0.3rem;
+    text-align: center;
+    font: 700 0.95rem / 1.4 var(--sans);
+  }
+  .toc ol {
     margin: 0;
+    padding-left: 1.4rem;
+  }
+  .toc li {
+    padding: 0.08rem 0;
+  }
+
+  /* Timeline (after karpathy.ai): years on the left, dots on a thin rule. */
+  .tl {
+    list-style: none;
+    margin: 0.8rem 0 0.4rem;
     padding: 0;
+  }
+  .tl li {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
+    grid-template-columns: 4.4rem 1fr;
   }
-  .projects > .wide {
-    grid-column: 1 / -1;
+  .yr {
+    padding: 0.15rem 0.9rem 0 0;
+    text-align: right;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    color: var(--muted);
   }
-  @media (max-width: 760px) {
-    .projects {
-      grid-template-columns: 1fr;
+  .tl-d {
+    position: relative;
+    padding: 0 0 1rem 1.2rem;
+    border-left: 2px solid var(--line);
+  }
+  .tl-d::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 0.45rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--line-strong);
+  }
+  .now .tl-d::before {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+  .tl li:last-child .tl-d {
+    padding-bottom: 0.2rem;
+  }
+  .tl-d p {
+    margin: 0 0 0.2rem;
+  }
+
+  /* Projects table. */
+  .wikitable {
+    width: 100%;
+    margin: 0.6rem 0 0.4rem;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: var(--text-sm);
+  }
+  .wikitable th,
+  .wikitable td {
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    text-align: left;
+    vertical-align: top;
+  }
+  .wikitable th {
+    background: var(--box-head);
+  }
+  .wikitable .pill {
+    margin-left: 0.35rem;
+  }
+  .ctx {
+    display: block;
+    color: var(--muted);
+  }
+  .lk {
+    display: block;
+  }
+
+  /* Publications (after karpathy.ai): a grey bar, title, authors, venue in green. */
+  .pubs {
+    list-style: none;
+    margin: 0.6rem 0 0.4rem;
+    padding: 0;
+  }
+  .pub {
+    margin: 0 0 0.9rem;
+    padding: 0.1rem 0 0.1rem 0.8rem;
+    border-left: 4px solid var(--line-strong);
+    font-size: var(--text-sm);
+  }
+  .pub span {
+    display: block;
+  }
+  .pt {
+    font-weight: 700;
+  }
+  .pv {
+    color: var(--ok);
+  }
+
+  ul.b {
+    margin: 0.3rem 0 0.8rem 1.3rem;
+    padding: 0;
+  }
+  ul.b li {
+    margin: 0.15rem 0;
+  }
+  .when {
+    color: var(--muted);
+  }
+  .more {
+    margin-top: 0.2rem;
+  }
+
+  @media (max-width: 899px) {
+    .infobox {
+      float: none;
+      width: auto;
+      margin: 0.6rem 0 1rem;
+    }
+    h1 {
+      font-size: 1.8rem;
+    }
+    /* Phones: each project row becomes a stacked entry instead of a cramped 4-column table. */
+    .wikitable thead {
+      display: none;
+    }
+    .wikitable,
+    .wikitable tbody,
+    .wikitable tr,
+    .wikitable td {
+      display: block;
+      width: 100%;
+    }
+    .wikitable tr {
+      padding: 0.5rem 0.2rem;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .wikitable td {
+      border: 0;
+      padding: 0.1rem 0.4rem;
+    }
+    .wikitable td:first-child {
+      color: var(--muted);
+      font-size: var(--text-xs);
+    }
+    .lk {
+      display: inline;
+      margin-right: var(--space-3);
     }
   }
 </style>

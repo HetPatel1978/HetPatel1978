@@ -1,58 +1,55 @@
 ---
 import { site } from '../data/site';
 
-const year = new Date().getFullYear();
+const built = new Date();
+const year = built.getFullYear();
+const edited = built.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/New_York',
+});
 ---
 
+<!-- Encyclopedia-style footer: when the page was last built, then the contact links. -->
 <footer class="site-footer">
-  <div class="wrap">
-    <div class="row">
-      <p>
+  <p>
+    This page was last edited on <time datetime={built.toISOString().slice(0, 10)}>{edited}</time>.
+  </p>
+  <nav aria-label="Footer">
+    <ul>
+      <li>
         © {year} {site.name}
-      </p>
-      <nav aria-label="Footer">
-        <ul>
-          <li>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </li>
-          <li>
-            <a href={site.links.github}>GitHub</a>
-          </li>
-          <li>
-            <a href={site.links.linkedin}>LinkedIn</a>
-          </li>
-          <li>
-            <a href={site.links.medium}>Medium</a>
-          </li>
-          <li>
-            <a href={site.resume}>Résumé</a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </div>
+      </li>
+      <li>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </li>
+      <li>
+        <a href={site.links.github}>GitHub</a>
+      </li>
+      <li>
+        <a href={site.links.linkedin}>LinkedIn</a>
+      </li>
+      <li>
+        <a href={site.links.medium}>Medium</a>
+      </li>
+      <li>
+        <a href={site.resume}>Résumé</a>
+      </li>
+    </ul>
+  </nav>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: var(--section);
-    color: var(--muted);
-    font-size: var(--text-sm);
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0 var(--space-6);
-    padding-block: var(--space-6) var(--space-7);
+    margin-top: var(--space-7);
+    padding: var(--space-3) 0 var(--space-6);
     border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--text-xs);
   }
   p {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
+    margin: 0 0 var(--space-1);
   }
   ul {
     list-style: none;
@@ -60,16 +57,12 @@ const year = new Date().getFullYear();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-5);
+    align-items: center;
+    gap: 0 var(--space-4);
   }
   a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  a:hover {
-    color: var(--fg);
   }
 </style>

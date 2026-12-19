@@ -1,161 +1,116 @@
 import { expect, test } from '@playwright/test';
 
-test('hero: two-line headline, one subline and the résumé link, as plain text', async ({
-  page,
-}) => {
+// Home is an encyclopedia-style article (design/wiki/home.html, approved 2026-12-18).
+
+test('article: title, hiring note, lead and the résumé one click away', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'I design AI systems, from research to production.',
-  );
-  await expect(
-    page.getByText('AI/ML Engineer · M.S. in AI at Penn State, open to roles from Jan 2027.'),
-  ).toBeVisible();
-  await expect(page.getByRole('link', { name: /Download résumé/ })).toHaveAttribute(
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Het A Patel');
+  await expect(page.getByText('From hetapatel.com, the portfolio of Het A Patel')).toBeVisible();
+  const hat = page.locator('.hat');
+  await expect(hat).toContainText('Hiring for an AI/ML role?');
+  await expect(hat.getByRole('link', { name: 'Download the résumé (PDF)' })).toHaveAttribute(
     'href',
     '/resume.pdf',
   );
-  await expect(page.getByRole('link', { name: /View projects/ })).toHaveAttribute(
+  await expect(hat.getByRole('link', { name: 'email Het' })).toHaveAttribute(
+    'href',
+    'mailto:hetp2030@gmail.com',
+  );
+  await expect(page.locator('main')).toContainText('is an AI/ML engineer who builds agents');
+  // The header résumé button is on every screen size.
+  await expect(page.locator('header').getByRole('link', { name: /Résumé/ })).toHaveAttribute(
+    'href',
+    '/resume.pdf',
+  );
+});
+
+test('infobox: portrait with alt text, open-to-work status, contact links and résumé', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const box = page.getByRole('complementary', { name: 'Het A Patel' });
+  await expect(box.getByRole('img', { name: 'Portrait of Het A Patel' })).toBeVisible();
+  await expect(box).toContainText('Open to work');
+  await expect(box).toContainText('Open to full-time AI/ML Engineer roles from January 2027');
+  for (const [name, href] of [
+    ['hetp2030@gmail.com', 'mailto:hetp2030@gmail.com'],
+    ['in/hetpatel093', 'https://www.linkedin.com/in/hetpatel093'],
+    ['HetPatel1978', 'https://github.com/HetPatel1978'],
+    ['Download résumé (PDF)', '/resume.pdf'],
+  ]) {
+    await expect(box.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
+});
+
+test('contents box links to every section in order', async ({ page }) => {
+  await page.goto('/');
+  const toc = page.getByRole('navigation', { name: 'Contents' });
+  const ids = await toc
+    .getByRole('link')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(ids).toEqual(['#career', '#projects', '#research', '#honors', '#writing', '#contact']);
+  for (const id of ids) await expect(page.locator(id!)).toHaveCount(1);
+});
+
+test('career timeline: current role first, all four roles and both degrees', async ({ page }) => {
+  await page.goto('/');
+  const items = page.locator('.tl > li');
+  await expect(items).toHaveCount(6);
+  await expect(items.first()).toContainText('Think Lab, Penn State');
+  await expect(items.first()).toHaveClass(/now/);
+  for (const org of [
+    'TrueFlag AI',
+    'VMukti Solutions',
+    'ISRO',
+    'The Pennsylvania State University',
+    'Indus University',
+  ]) {
+    await expect(page.locator('.tl')).toContainText(org);
+  }
+});
+
+test('selected projects: six rows including the three featured, TULIP without a code link', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const rows = page.locator('#projects ~ table tbody tr');
+  await expect(rows).toHaveCount(6);
+  for (const title of ['NHTSA Defect Signal Agent', 'TULIP monocular pipeline', 'TokenForge']) {
+    await expect(rows.filter({ hasText: title })).toHaveCount(1);
+  }
+  await expect(rows.filter({ hasText: 'NHTSA' })).toContainText('In progress');
+  const tulip = rows.filter({ hasText: 'TULIP' });
+  await expect(tulip.getByRole('link', { name: 'Code' })).toHaveCount(0);
+  await expect(tulip.getByRole('link', { name: /See the full pipeline/ })).toHaveAttribute(
+    'href',
+    '/research#monocular-3d-parkinsons-figure',
+  );
+  await expect(page.getByRole('link', { name: 'All 8 projects →' })).toHaveAttribute(
     'href',
     '/projects',
   );
-  // The name is always on screen in the header.
-  await expect(page.locator('header .logo')).toContainText('Het A Patel');
 });
 
-test('hero is centered, has no highlight pill, and fills most of the first screen', async ({
-  page,
-}) => {
+test('publications: four entries with Het in bold and no preliminary results', async ({ page }) => {
   await page.goto('/');
-  const hero = page.locator('.hero');
-  await expect(hero.locator('.hl, .pill')).toHaveCount(0);
-  const m = await hero.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const mid = (s: string) => {
-      const b = el.querySelector(s)!.getBoundingClientRect();
-      return Math.round(b.left + b.width / 2);
-    };
-    const header = document.querySelector('header')!.getBoundingClientRect().height;
-    return {
-      share: (r.height + header) / innerHeight,
-      centers: [mid('.l1'), mid('.l2'), mid('.sub'), mid('.ctas')],
-      heroSize: parseFloat(getComputedStyle(el.querySelector('h1')!).fontSize),
-      biggestBelow: Math.max(
-        ...[...document.querySelectorAll('main h2')].map((h) =>
-          parseFloat(getComputedStyle(h).fontSize),
-        ),
-      ),
-    };
-  });
-  expect(m.share).toBeGreaterThan(0.85);
-  for (const c of m.centers) expect(Math.abs(c - m.centers[0])).toBeLessThanOrEqual(2);
-  expect(m.heroSize).toBeGreaterThan(m.biggestBelow);
+  const pubs = page.locator('.pubs > li');
+  await expect(pubs).toHaveCount(4);
+  await expect(pubs.locator('strong', { hasText: 'H. Patel' })).toHaveCount(4);
+  await expect(page.locator('.pubs')).not.toContainText(/50%|31%/);
 });
 
-test('the TULIP card keeps the simple diagram and links to the full pipeline figure', async ({
-  page,
-}) => {
+test('latest writing shows 3 posts with dates', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('article.project', { hasText: 'TULIP monocular pipeline' });
-  await expect(card.getByRole('img')).toHaveAttribute('aria-label', /single-camera video/);
-  const link = card.getByRole('link', { name: /See the full pipeline/ });
-  await expect(link).toHaveAttribute('href', '/research#monocular-3d-parkinsons-figure');
-  await link.click();
-  await expect(page).toHaveURL(/\/research#monocular-3d-parkinsons-figure$/);
-  await expect(page.locator('#monocular-3d-parkinsons-figure')).toHaveAttribute(
-    'aria-label',
-    /multi-view teacher/,
-  );
-});
-
-test('the page ends after Latest writing (no "More." section)', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'More.' })).toHaveCount(0);
-  const last = await page.locator('main > section').last().getAttribute('aria-labelledby');
-  expect(last).toBe('writing');
-});
-
-test('exactly 3 featured projects, in rank order, each with a described diagram', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const section = page.getByRole('region', { name: /Featured projects/ });
-  const titles = await section.getByRole('heading', { level: 3 }).allTextContents();
-  expect(titles.map((t) => t.trim())).toEqual([
-    'NHTSA Defect Signal Agent',
-    'TULIP monocular pipeline',
-    'TokenForge',
-  ]);
-  const figures = section.locator('figure[role="img"]');
-  await expect(figures).toHaveCount(3);
-  for (const f of await figures.all()) {
-    expect((await f.getAttribute('aria-label'))?.length).toBeGreaterThan(20);
-  }
-});
-
-test('"All projects" and "All posts" sit on the right edge of the content', async ({ page }) => {
-  await page.goto('/');
-  for (const [name, section] of [
-    ['All projects', /Featured projects/],
-    ['All posts', /Latest writing/],
-  ] as const) {
-    const region = page.getByRole('region', { name: section });
-    const link = region.getByRole('link', { name });
-    const grid = region.locator('ol, ul').first();
-    const [l, g] = await Promise.all([link.boundingBox(), grid.boundingBox()]);
-    expect(Math.abs(l!.x + l!.width - (g!.x + g!.width)), name).toBeLessThan(2);
-  }
-});
-
-test('latest writing shows 3 posts', async ({ page }) => {
-  await page.goto('/');
-  const section = page.getByRole('region', { name: /Latest writing/ });
-  await expect(section.locator('ul.posts > li')).toHaveCount(3);
-});
-
-const STATS = [
-  ['3', 'Publications, 2 in journals'],
-  ['74.9%', 'Fewer manual AML reviews at TrueFlag'],
-  ['800+', 'Live video feeds scaled at VMukti'],
-  ['~7.8×', 'Faster generation, TokenForge'],
-  ['2', 'Hackathon finishes this fall, 1 win'],
-];
-
-test('numbers section shows the five stats from the old site and settles on exact values', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const items = page.locator('[data-stats] > li');
-  await expect(items).toHaveCount(5);
-  await items.first().scrollIntoViewIfNeeded();
-  for (const [i, [value, label]] of STATS.entries()) {
-    await expect(items.nth(i).locator('[data-count]')).toHaveText(value, { timeout: 4000 });
-    await expect(items.nth(i).locator('.l')).toHaveText(label);
-  }
-  // Screen readers get the final value, never the counting text.
-  await expect(page.getByRole('region', { name: 'Highlights' })).toContainText('74.9%');
+  const section = page.getByRole('region', { name: 'Writing' });
+  await expect(section.locator('ul.b > li')).toHaveCount(3);
+  await expect(section.locator('time[datetime]')).toHaveCount(3);
 });
 
 test.describe('on a small phone', () => {
-  test('diagram labels stay readable (narrow layout, labels at least 11px)', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    const sizes = await page.evaluate(() =>
-      [...document.querySelectorAll('.dg-well svg.dg')]
-        .filter((svg) => svg.getBoundingClientRect().width > 0)
-        .map((svg) => {
-          const scale =
-            svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width;
-          return parseFloat(getComputedStyle(svg.querySelector('.cap')!).fontSize) * scale;
-        }),
-    );
-    expect(sizes).toHaveLength(3);
-    for (const px of sizes) expect(px).toBeGreaterThanOrEqual(11);
-  });
-
   test.use({ viewport: { width: 375, height: 667 } });
   test('résumé link is above the fold and nothing scrolls sideways', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('link', { name: /Download résumé/ }).first()).toBeInViewport();
+    await expect(page.getByRole('link', { name: /résumé/i }).first()).toBeInViewport();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
@@ -164,22 +119,18 @@ test.describe('on a small phone', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('every section, number and diagram part is visible as static content', async ({ page }) => {
+  test('the whole article is static content', async ({ page }) => {
     await page.goto('/');
-    const hidden = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('.reveal, .dg-well .st')].filter(
-          (el) => getComputedStyle(el).opacity === '0',
-        ).length,
-    );
-    expect(hidden).toBe(0);
-    await expect(page.locator('[data-count]')).toHaveText(STATS.map(([v]) => v));
+    await expect(page.locator('.tl > li')).toHaveCount(6);
+    await expect(page.locator('.pubs > li')).toHaveCount(4);
+    // The copy button needs JS, so it stays hidden; the email link is still there.
+    await expect(page.locator('.infobox button.copy')).toBeHidden();
   });
 });
 
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
-  test('nothing animates and everything is shown at once', async ({ page }) => {
+  test('nothing animates', async ({ page }) => {
     await page.goto('/');
     const moving = await page.evaluate(
       () =>
@@ -189,13 +140,5 @@ test.describe('with reduced motion', () => {
         }).length,
     );
     expect(moving).toBe(0);
-    const hidden = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('.reveal, .dg-well .st')].filter(
-          (el) => getComputedStyle(el).opacity === '0',
-        ).length,
-    );
-    expect(hidden).toBe(0);
-    await expect(page.locator('[data-count]')).toHaveText(STATS.map(([v]) => v));
   });
 });
