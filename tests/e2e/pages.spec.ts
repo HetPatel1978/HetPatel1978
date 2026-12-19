@@ -41,7 +41,7 @@ test('every paper has a full-width diagram and one line of metadata in the body 
     expect(text).not.toMatch(/Manuscript|internal technical report/);
   }
   await expect(cards.filter({ hasText: "Parkinson's" }).locator('.meta')).toHaveText(
-    'In preparation · IEEE Journal of Biomedical and Health Informatics · 2026',
+    'In preparation, completing Dec 2026 · IEEE Journal of Biomedical and Health Informatics · 2026',
   );
 });
 

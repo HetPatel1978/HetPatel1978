@@ -3,13 +3,15 @@ import { render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { SELF_AUTHOR } from '../content/schemas';
 import { diagrams } from '../lib/diagrams';
+import { formatMonth } from '../lib/dates';
 
 interface Props {
   publication: CollectionEntry<'publications'>;
 }
 
 const { publication } = Astro.props;
-const { title, authors, venue, status, year, doi, url, figure, figureAlt } = publication.data;
+const { title, authors, venue, status, year, completing, doi, url, figure, figureAlt } =
+  publication.data;
 const { Content } = await render(publication);
 const diagram = diagrams[publication.id];
 const hasAbstract = Boolean(publication.body?.trim());
@@ -50,8 +52,11 @@ const STATUS_LABEL = {
     ))}
   </p>
   <p class="meta">
-    <span class="status">{STATUS_LABEL[status]}</span> · {venue} ·{' '}
-    <time datetime={String(year)}>{year}</time>
+    <span class="status">
+      {STATUS_LABEL[status]}
+      {completing && `, completing ${formatMonth(completing)}`}
+    </span>{' '}
+    · {venue} · <time datetime={String(year)}>{year}</time>
   </p>
   {hasAbstract && (
     <details>

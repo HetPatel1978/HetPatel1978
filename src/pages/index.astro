@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { featuredProjects, sortProjects } from '../lib/projects';
 import { sortPublications } from '../lib/order';
-import { formatDay } from '../lib/dates';
+import { formatDay, formatMonth } from '../lib/dates';
 import { getPosts } from '../lib/posts';
 
 const all = await getCollection('projects');
@@ -55,6 +55,10 @@ const latest = posts.slice(0, 3);
     <h2 id="news">News</h2>
     <ul class="news">
       <li>
+        <span class="d">[Dec '26]</span> Finishing our IEEE JBHI paper on monocular 3D motion
+        analysis for Parkinson's disease (<a href="/research#monocular-3d-parkinsons">details</a>).
+      </li>
+      <li>
         <span class="d">[Oct '26]</span> Our team won the Best Use of MongoDB track at the
         c0mpiled-15 hackathon at Penn State with{' '}
         <a href="https://github.com/dev4-gpt/tokenforge">TokenForge</a>, six AI agents that rewrite
@@ -92,7 +96,8 @@ const latest = posts.slice(0, 3);
           I'm a Graduate Research Assistant at Penn State's Think Lab, working on monocular 3D pose
           estimation for Parkinson's motor analysis. A multi-view triangulation teacher supervises a
           student model that needs only one ordinary video, and one model serves every task with no
-          per-video optimization. The paper is <a href="/research">in preparation</a>.
+          per-video optimization. We're finishing the paper this December (
+          <a href="/research">in preparation</a>).
         </p>
       </li>
       <li>
@@ -183,7 +188,9 @@ const latest = posts.slice(0, 3);
             ))}
           </p>
           <p class="e-meta">
-            {STATUS[p.data.status]}, {p.data.venue}, {p.data.year}
+            {STATUS[p.data.status]}
+            {p.data.completing && ` (completing ${formatMonth(p.data.completing)})`}, {p.data.venue}
+            , {p.data.year}
           </p>
           <p class="e-links">
             <a href={`/research#${p.id}`}>[Details]</a>

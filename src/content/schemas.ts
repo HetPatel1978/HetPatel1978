@@ -65,6 +65,11 @@ export function publicationSchema<T extends z.ZodType>(image: () => T) {
       venue: z.string().min(1),
       status: z.enum(['published', 'in-preparation', 'internal']),
       year: z.number().int().min(2000).max(2100),
+      /** Month the work is expected to be finished, "YYYY-MM"; only for in-preparation. */
+      completing: z
+        .string()
+        .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+        .optional(),
       doi: z
         .string()
         .regex(/^10\.\d{4,}\/\S+$/)
@@ -74,6 +79,10 @@ export function publicationSchema<T extends z.ZodType>(image: () => T) {
       figureAlt: z.string().min(10).optional(),
     })
     .strict()
+    .refine((p) => !p.completing || p.status === 'in-preparation', {
+      message: 'Only in-preparation work has a completion month',
+      path: ['completing'],
+    })
     .refine((p) => !p.figure || !!p.figureAlt, {
       message: 'A figure needs figureAlt text',
       path: ['figureAlt'],

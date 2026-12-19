@@ -88,6 +88,13 @@ describe('publicationSchema', () => {
     expect(schema.safeParse({ ...ok, doi: 'doi.org/123' }).success).toBe(false);
     expect(schema.safeParse({ ...ok, status: 'preprint' }).success).toBe(false);
   });
+  it('takes a completion month only for in-preparation work', () => {
+    const draft = { ...ok, status: 'in-preparation' };
+    expect(schema.safeParse({ ...draft, completing: '2026-12' }).success).toBe(true);
+    expect(schema.safeParse({ ...draft, completing: '2026-13' }).success).toBe(false);
+    expect(schema.safeParse({ ...draft, completing: 'December' }).success).toBe(false);
+    expect(schema.safeParse({ ...ok, completing: '2026-12' }).success).toBe(false);
+  });
 });
 
 describe('honorSchema', () => {
